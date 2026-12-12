@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays } from "lucide-react";
 import metaJson from "../data/meta.json";
-import { bankGuides } from "../lib/bank-guide";
 import { categoryGuides } from "../lib/category-guide";
+import { ALL_HUBS, manilaMonthYear } from "../lib/hubs";
 
 type PromoMeta = {
   checkedAt: string;
@@ -22,68 +22,90 @@ function formatLongDate(value: string) {
   });
 }
 
-const articles = [
-  ...bankGuides.map((guide) => ({
-    title: guide.title.replace(" | Current Offers", ""),
-    description: `Browse ${guide.bank} offers by category, compare listed dates and card types, and check the official terms before you spend.`,
-    href: guide.path,
-    updated: formatLongDate(promoMeta.checkedAt),
-    kicker: `${guide.bank} promo guide`,
-  })),
-  ...categoryGuides.map((guide) => ({
-    title: guide.title.replace(" | Current Offers", ""),
-    description: guide.description,
-    href: guide.path,
-    updated: formatLongDate(promoMeta.checkedAt),
-    kicker: `${guide.label} promo guide`,
-  })),
-  {
-    title: "Credit Card Promos Philippines: Best Current Offers",
-    description:
-      "A practical guide to comparing Philippine credit card promos by bank, promo type, reward value, and expiry date.",
-    href: "/credit-card-promos-philippines",
-    updated: formatLongDate(promoMeta.checkedAt),
-    kicker: "Credit card promo guide",
-  },
-];
-
 export const metadata: Metadata = {
-  title: "Guides | CreditCardPromos.ph",
+  title: "Guides & Promo Hubs | CreditCardPromos.ph",
   description:
-    "Read CreditCardPromos.ph guides for comparing Philippine credit card promos, dining offers, travel deals, cashback, installments, and welcome gifts.",
+    "Browse Philippine credit card promo hubs by bank, merchant, NAFFL offers, welcome gifts, 50% off dining, cashback, and airport lounge access.",
   alternates: {
     canonical: "/guides",
   },
 };
 
 export default function GuidesPage() {
+  const updatedLabel = formatLongDate(promoMeta.checkedAt);
+  const monthYear = manilaMonthYear();
+
+  const tier1Hubs = ALL_HUBS.filter((h) => h.tier === "tier1");
+  const tier2Hubs = ALL_HUBS.filter((h) => h.tier === "tier2");
+  const tier3Hubs = ALL_HUBS.filter((h) => h.tier === "tier3");
+
+  const articles = [
+    ...tier1Hubs.map((hub) => ({
+      title: hub.h1Template(monthYear),
+      description: hub.description,
+      href: hub.path,
+      updated: updatedLabel,
+      kicker: hub.kicker,
+    })),
+    ...tier2Hubs.map((hub) => ({
+      title: hub.shortTitle,
+      description: hub.description,
+      href: hub.path,
+      updated: updatedLabel,
+      kicker: hub.kicker,
+    })),
+    ...tier3Hubs.map((hub) => ({
+      title: hub.shortTitle,
+      description: hub.description,
+      href: hub.path,
+      updated: updatedLabel,
+      kicker: hub.kicker,
+    })),
+    ...categoryGuides.map((guide) => ({
+      title: guide.title.replace(" | Current Offers", ""),
+      description: guide.description,
+      href: guide.path,
+      updated: updatedLabel,
+      kicker: `${guide.label} promo guide`,
+    })),
+    {
+      title: "Credit Card Promos Philippines: Best Current Offers",
+      description:
+        "A practical guide to comparing Philippine credit card promos by bank, promo type, reward value, and expiry date.",
+      href: "/credit-card-promos-philippines",
+      updated: updatedLabel,
+      kicker: "Credit card promo guide",
+    },
+  ];
+
   return (
     <main className="guide-shell">
       <header className="site-header">
         <div className="site-header-inner">
           <Link className="brand" href="/" aria-label="Credit Card Promos home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="brand-logo" src="/logo.svg" alt="" width="720" height="180" />
           </Link>
           <nav className="guide-page-nav" aria-label="Primary navigation">
             <Link href="/">Home</Link>
+            <Link href="/no-annual-fee-for-life-credit-cards-ph">NAFFL</Link>
+            <Link href="/50-off-dining-credit-card-promos">50% Dining</Link>
             <Link href="/guides">Guides</Link>
-            <Link href="/privacy-policy">Privacy</Link>
-            <Link href="/terms-of-use">Terms</Link>
           </nav>
         </div>
       </header>
 
       <article className="guides-index">
         <section className="guides-index-hero">
-          <p className="eyebrow">Guides</p>
-          <h1>Credit Card Promo Guides</h1>
+          <p className="eyebrow">Guides &amp; Promo Hubs</p>
+          <h1>Philippine Credit Card Promo Hubs</h1>
           <p>
-            Read practical guides for comparing Philippine credit card promos, finding current offers, and checking
-            the details that matter before you spend.
+            Browse evergreen promo hubs by bank, merchant, and offer type—including NAFFL cards, welcome gifts, 50% off
+            dining, cashback, and airport lounge access.
           </p>
         </section>
 
-        <section className="articles-list" aria-label="All guide articles">
+        <section className="articles-list" aria-label="All promo hubs and guides">
           {articles.map((article) => (
             <Link className="article-link-card" href={article.href} key={article.href}>
               <span className="article-icon" aria-hidden="true">

@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 import os
@@ -8,6 +8,7 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
 from openpyxl import load_workbook
 
@@ -15,6 +16,8 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path(os.environ.get("PROMOS_SOURCE_XLSX", ROOT.parent / "Credit Card Promos.xlsx"))
 OUTPUT = Path(os.environ.get("PROMOS_DATA_OUTPUT", ROOT / "app" / "data"))
+MANILA_TZ = ZoneInfo("Asia/Manila")
+EXPIRED_RETENTION_DAYS = 90
 IMAGE_CACHE_BANKS = {"BPI", "RCBC"}
 IMAGE_URL_OVERRIDES = {
     "https://www.bpi.com.ph/content/dam/bau/promos/2026-promos/hue,-laud,-wright,-the-aurora/content_card_hue_boracay.jpg_boracay.png":
@@ -41,13 +44,28 @@ def scalar(value):
     return "" if value is None else str(value).strip()
 
 
-def is_current_end_date(value):
+def manila_today():
+    return datetime.now(MANILA_TZ).date()
+
+
+def is_current_end_date(value, today=None):
     if not value:
         return True
     try:
-        return date.fromisoformat(value[:10]) >= date.today()
+        return date.fromisoformat(value[:10]) >= (today or manila_today())
     except ValueError:
         return True
+
+
+def is_recently_expired(value, today=None, retention_days=EXPIRED_RETENTION_DAYS):
+    if not value:
+        return False
+    try:
+        parsed = date.fromisoformat(value[:10])
+        ref = today or manila_today()
+        return (ref - timedelta(days=retention_days)) <= parsed < ref
+    except ValueError:
+        return False
 
 
 def normalize_categories(raw_categories, promo, summary):
@@ -156,7 +174,9 @@ def main():
             return cell.hyperlink.target
         return scalar(cell.value)
 
+    today = manila_today()
     promos = []
+    expired_promos = []
     for row in range(7, sheet.max_row + 1):
         if not any(sheet.cell(row=row, column=column).value is not None for column in range(1, sheet.max_column + 1)):
             continue
@@ -165,7 +185,9 @@ def main():
         promo = value(row, "Promo")
         offer_url = value(row, "Offer page")
         end_date = value(row, "End date") or None
-        if end_date and not is_current_end_date(end_date):
+        is_current = not end_date or is_current_end_date(end_date, today)
+        is_recent_expired = bool(end_date) and is_recently_expired(end_date, today)
+        if not is_current and not is_recent_expired:
             continue
         categories_raw = value(row, "Category")
         raw_categories = [part.strip() for part in re.split(r"\s*;\s*", categories_raw) if part.strip()]
@@ -176,10 +198,10 @@ def main():
         image_url = value(row, "Image")
         image_url = image_url if image_url.startswith(("http://", "https://")) else ""
         image_url = IMAGE_URL_OVERRIDES.get(image_url, image_url)
-        if bank in IMAGE_CACHE_BANKS and image_url:
+        if is_current and bank in IMAGE_CACHE_BANKS and image_url:
             image_url = cache_bank_image(bank, image_url)
 
-        promos.append({
+        record = {
             "id": identifier,
             "bank": bank,
             "promo": promo,
@@ -196,7 +218,11 @@ def main():
             "checkedDate": value(row, "Checked date"),
             "dateAdded": value(row, "Date added") or None,
             "sourceRow": row,
-        })
+        }
+        if is_current:
+            promos.append(record)
+        else:
+            expired_promos.append(record)
 
     metadata = {
         "sourceFile": SOURCE.name,
@@ -227,9 +253,10 @@ def main():
     ]
 
     write_json(OUTPUT / "promos.json", promos, ensure_ascii=True, separators=(",", ":"))
+    write_json(OUTPUT / "expired-promos.json", expired_promos, ensure_ascii=True, separators=(",", ":"))
     write_json(OUTPUT / "promos-client.json", client_promos, ensure_ascii=True, separators=(",", ":"))
     write_json(OUTPUT / "meta.json", metadata, ensure_ascii=True, indent=2)
-    print(f"Exported {len(promos)} promotions from {SOURCE.name}")
+    print(f"Exported {len(promos)} active and {len(expired_promos)} recently expired promotions from {SOURCE.name}")
 
 
 if __name__ == "__main__":

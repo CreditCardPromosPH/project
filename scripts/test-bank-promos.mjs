@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import meta from "../app/data/meta.json" with { type: "json" };
-import { bankGuideForSlug, bankGuides, bankPagePath } from "../app/lib/bank-guide.ts";
+import { bankGuideForSlug, bankGuides, bankPagePath, legacyBankPagePath } from "../app/lib/bank-guide.ts";
 import { categoryGuideForSlug, categoryGuides } from "../app/lib/category-guide.ts";
 import { bankDirectoryUrl, bankPromosForPage, currentPromosForPage, manilaDate, promoStatus, selectCategoryPromos } from "../app/lib/bank-promos.ts";
+import { computeLifecycleStatus, getAllNormalizedPromos, getFlagshipPromoBySlug, getFlagshipPromos } from "../app/lib/promos-engine.ts";
+import { ALL_HUBS, hubForSlug, promosForHub } from "../app/lib/hubs.ts";
+import { FLAGSHIP_PROMOS } from "../app/data/flagship-promos.ts";
 
 const today = "2026-09-22";
 const promo = {
@@ -61,13 +64,14 @@ test("view-all links preserve both directory filters", () => {
   assert.equal(link.hash, "#top");
 });
 
-test("every directory bank has a stable guide path", () => {
+test("every directory bank has a canonical hub path and legacy redirect path", () => {
   assert.deepEqual(bankGuides.map((guide) => guide.bank), meta.banks);
   for (const bank of meta.banks) {
     const path = bankPagePath(bank);
     const slug = path.slice(1);
     assert.equal(bankGuideForSlug(slug)?.bank, bank);
-    assert.match(path, new RegExp(`^/[a-z0-9-]+-credit-card-promos-philippines$`));
+    assert.match(path, new RegExp(`^/[a-z0-9-]+-credit-card-promos$`));
+    assert.match(legacyBankPagePath(bank), new RegExp(`^/[a-z0-9-]+-credit-card-promos-philippines$`));
   }
 });
 
@@ -81,4 +85,39 @@ test("category landing pages have stable slugs and useful content", () => {
     assert.equal(guide.questions.length, 3);
   }
   assert.ok(currentPromosForPage([{ ...promo, categories: ["Dining"] }], today).length > 0);
+});
+
+test("all 22 evergreen hubs resolve cleanly without months or years in slugs and exclude HSBC", () => {
+  assert.equal(ALL_HUBS.length, 22);
+  assert.equal(hubForSlug("hsbc-credit-card-promos"), undefined);
+  for (const hub of ALL_HUBS) {
+    assert.equal(hubForSlug(hub.slug)?.id, hub.id);
+    assert.doesNotMatch(hub.slug, /\b(202\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i);
+    assert.ok(hub.faqs.length >= 3);
+    assert.ok(hub.crossLinks.length >= 5);
+  }
+});
+
+test("PHT lifecycle transitions follow active (>7d), ending_soon (0-7d), and expired (<today)", () => {
+  assert.equal(computeLifecycleStatus("2026-09-30", today).status, "active");
+  assert.equal(computeLifecycleStatus("2026-09-29", today).status, "ending_soon");
+  assert.equal(computeLifecycleStatus("2026-09-22", today).status, "ending_soon");
+  assert.equal(computeLifecycleStatus("2026-09-21", today).status, "expired");
+});
+
+test("hybrid promo model defaults has_detail_page=false and opts in only flagship promos", () => {
+  const all = getAllNormalizedPromos("2026-12-12");
+  const flagship = getFlagshipPromos("2026-12-12");
+  const detailCount = all.filter((p) => p.has_detail_page).length;
+  assert.equal(detailCount, FLAGSHIP_PROMOS.length);
+  assert.equal(flagship.length, FLAGSHIP_PROMOS.length);
+  assert.ok(all.filter((p) => !p.has_detail_page).length > 1000);
+  for (const def of FLAGSHIP_PROMOS) {
+    const resolved = getFlagshipPromoBySlug(def.slug, "2026-12-12");
+    assert.equal(resolved?.has_detail_page, true);
+    assert.equal(resolved?.slug, def.slug);
+  }
+  const bpiHub = hubForSlug("bpi-credit-card-promos");
+  const { active } = promosForHub(bpiHub, all);
+  assert.ok(active.length > 50);
 });

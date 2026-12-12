@@ -1,7 +1,26 @@
 import type { NextConfig } from "next";
 
+const LEGACY_BANK_SLUGS = [
+  "bpi",
+  "bdo",
+  "metrobank",
+  "unionbank",
+  "rcbc",
+  "eastwest",
+  "security-bank",
+  "bankcom",
+  "chinabank",
+  "maybank",
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return LEGACY_BANK_SLUGS.map((slug) => ({
+      source: `/${slug}-credit-card-promos-philippines`,
+      destination: `/${slug}-credit-card-promos`,
+      permanent: true,
+    }));
+  },
 };
 
 export default nextConfig;

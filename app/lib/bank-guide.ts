@@ -13,15 +13,19 @@ function bankSlug(bank: string) {
 }
 
 export function bankPagePath(bank: string) {
+  return `/${bankSlug(bank)}-credit-card-promos`;
+}
+
+export function legacyBankPagePath(bank: string) {
   return `/${bankSlug(bank)}-credit-card-promos-philippines`;
 }
 
 export const bankGuides: BankGuide[] = meta.banks.map((bank) => ({
   bank,
-  slug: `${bankSlug(bank)}-credit-card-promos-philippines`,
+  slug: `${bankSlug(bank)}-credit-card-promos`,
   path: bankPagePath(bank),
-  title: `${bank} Credit Card Promos Philippines | Current Offers`,
-  description: `Compare current ${bank} credit card promos for dining, shopping, travel, installments, and more. Check offer dates, eligible cards, and official ${bank} terms.`,
+  title: `${bank} Credit Card Promos | Active Deals & Mechanics`,
+  description: `Compare active ${bank} credit card promos for 50% off dining, cashback, travel, shopping, installments, and welcome gifts. Check eligible cards, dates, and official ${bank} terms.`,
 }));
 
 export function bankGuideForSlug(slug: string) {

@@ -4,6 +4,9 @@ import LegalPage from "../components/LegalPage";
 export const metadata: Metadata = {
   title: "Terms of Use | CreditCardPromos.ph",
   description: "Terms of Use for CreditCardPromos.ph.",
+  alternates: {
+    canonical: "/terms-of-use",
+  },
 };
 
 export default function TermsOfUsePage() {

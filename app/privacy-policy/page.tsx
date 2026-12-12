@@ -4,6 +4,9 @@ import LegalPage from "../components/LegalPage";
 export const metadata: Metadata = {
   title: "Privacy Policy | CreditCardPromos.ph",
   description: "Privacy Policy for CreditCardPromos.ph.",
+  alternates: {
+    canonical: "/privacy-policy",
+  },
 };
 
 export default function PrivacyPolicyPage() {
