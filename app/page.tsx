@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   Check,
   ChevronDown,
+  ClipboardCheck,
+  CreditCard,
   ExternalLink,
   Menu,
   Search,
@@ -13,8 +16,19 @@ import {
 } from "lucide-react";
 import promoDataJson from "./data/promos-client.json";
 import promoMetaJson from "./data/meta.json";
+import {
+  extractDiscountHeadline,
+  extractMaxDiscount,
+  extractMinSpend,
+  extractRegistrationSignal,
+  extractValidDays,
+  formatCompactCardTypes,
+  isDebitOnly,
+  parseCardTypesList,
+  type RegistrationSignal,
+} from "./lib/promo-highlights";
 
-type Promo = {
+type RawClientPromo = {
   id: string;
   bank: string;
   promo: string;
@@ -24,13 +38,41 @@ type Promo = {
   startDate: string | null;
   endDate: string | null;
   dateCheck: string;
+  cardTypes?: string;
   offerUrl: string;
   imageUrl: string;
   originalDateWording: string;
   dateAdded: string | null;
 };
 
-const promoData = promoDataJson as Promo[];
+type Promo = RawClientPromo & {
+  cardTypes: string;
+  cardList: string[];
+  cardSummary: string | null;
+  discountHeadline: string | null;
+  minSpend: string | null;
+  maxDiscount: string | null;
+  validDays: string | null;
+  registrationSignal: RegistrationSignal | null;
+};
+
+const promoData: Promo[] = (promoDataJson as RawClientPromo[])
+  .filter((item) => !isDebitOnly(item.cardTypes ?? ""))
+  .map((item) => {
+    const cardTypes = item.cardTypes ?? "";
+    const combinedText = `${item.promo} ${item.summary}`;
+    return {
+      ...item,
+      cardTypes,
+      cardList: parseCardTypesList(cardTypes),
+      cardSummary: formatCompactCardTypes(cardTypes),
+      discountHeadline: extractDiscountHeadline(item.promo, item.summary),
+      minSpend: extractMinSpend(combinedText),
+      maxDiscount: extractMaxDiscount(combinedText),
+      validDays: extractValidDays(combinedText),
+      registrationSignal: extractRegistrationSignal(item.promo, item.summary),
+    };
+  });
 const promoMeta = promoMetaJson as { checkedAt: string };
 const INITIAL_DISPLAY_LIMIT = 24;
 
@@ -199,7 +241,16 @@ export default function Home() {
   const filteredPromos = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const result = promoData.filter((promo) => {
-      const matchesQuery = !normalizedQuery || [promo.promo, promo.bank, promo.summary, promo.category].some((value) => value.toLowerCase().includes(normalizedQuery));
+      const matchesQuery =
+        !normalizedQuery ||
+        [
+          promo.promo,
+          promo.bank,
+          promo.summary,
+          promo.category,
+          promo.cardTypes,
+          promo.discountHeadline ?? "",
+        ].some((value) => value.toLowerCase().includes(normalizedQuery));
       const matchesBank = selectedBanks.length === 0 || selectedBanks.includes(promo.bank);
       const matchesCategory = selectedCategories.length === 0 || selectedCategories.some((category) => promo.categories.includes(category));
       return matchesQuery && matchesBank && matchesCategory;
@@ -244,9 +295,9 @@ export default function Home() {
 
           <nav className="desktop-nav" aria-label="Primary navigation">
             <a href="#top">Home</a>
-            <a href="/guides">Guides</a>
-            <a href="/privacy-policy">Privacy</a>
-            <a href="/terms-of-use">Terms</a>
+            <Link href="/guides">Guides</Link>
+            <Link href="/privacy-policy">Privacy</Link>
+            <Link href="/terms-of-use">Terms</Link>
           </nav>
           <button className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Toggle menu" aria-expanded={mobileMenuOpen}>
             <Menu size={22} />
@@ -255,9 +306,9 @@ export default function Home() {
         {mobileMenuOpen && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
             <a href="#top" onClick={() => setMobileMenuOpen(false)}>Home</a>
-            <a href="/guides" onClick={() => setMobileMenuOpen(false)}>Guides</a>
-            <a href="/privacy-policy" onClick={() => setMobileMenuOpen(false)}>Privacy</a>
-            <a href="/terms-of-use" onClick={() => setMobileMenuOpen(false)}>Terms</a>
+            <Link href="/guides" onClick={() => setMobileMenuOpen(false)}>Guides</Link>
+            <Link href="/privacy-policy" onClick={() => setMobileMenuOpen(false)}>Privacy</Link>
+            <Link href="/terms-of-use" onClick={() => setMobileMenuOpen(false)}>Terms</Link>
           </nav>
         )}
       </header>
@@ -359,10 +410,57 @@ export default function Home() {
                       {status === "ending" && <span className="ending-badge">Ending soon</span>}
                     </div>
                     <div className="promo-card-body">
-                      <div className="tag-row">{promo.categories.slice(0, 2).map((category) => <span className="promo-tag" key={category}>{category}</span>)}</div>
+                      <div className="tag-row">
+                        {promo.discountHeadline && (
+                          <span className="promo-discount-badge">{promo.discountHeadline}</span>
+                        )}
+                        {promo.registrationSignal && (
+                          <span
+                            className={`promo-reg-badge ${promo.registrationSignal.kind === "promo_code" ? "is-code" : ""}`}
+                            title={promo.registrationSignal.note}
+                          >
+                            <ClipboardCheck size={13} aria-hidden="true" />
+                            {promo.registrationSignal.label}
+                          </span>
+                        )}
+                        {promo.categories.slice(0, 2).map((category) => (
+                          <span className="promo-tag" key={category}>
+                            {category}
+                          </span>
+                        ))}
+                      </div>
                       <h2>{promo.promo || "Untitled promotion"}</h2>
                       <p>{promo.summary || "Open the offer page for the latest details."}</p>
-                      <div className="promo-meta"><span><CalendarDays size={16} /> {promo.endDate ? `Valid until ${formatDate(promo.endDate)}` : "Check offer dates"}</span></div>
+                      <div className="promo-meta-stack">
+                        {(promo.minSpend || promo.maxDiscount) && (
+                          <div className="promo-meta">
+                            <span>
+                              <Tag size={15} aria-hidden="true" />
+                              {[
+                                promo.minSpend ? `Min. spend ${promo.minSpend}` : null,
+                                promo.maxDiscount ? `Max cap ${promo.maxDiscount}` : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          </div>
+                        )}
+                        {promo.cardSummary && (
+                          <div className="promo-meta">
+                            <span>
+                              <CreditCard size={15} aria-hidden="true" />
+                              {promo.cardSummary}
+                            </span>
+                          </div>
+                        )}
+                        <div className="promo-meta">
+                          <span>
+                            <CalendarDays size={15} aria-hidden="true" />
+                            {promo.endDate ? `Valid until ${formatDate(promo.endDate)}` : "Check offer dates"}
+                            {promo.validDays ? ` (${promo.validDays})` : ""}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </button>
                   <a className="offer-link" href={promo.offerUrl || "#"} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
@@ -385,12 +483,66 @@ export default function Home() {
             <button className="drawer-close" onClick={() => setSelectedPromo(null)} aria-label="Close promotion details"><X size={22} /></button>
             <div className="drawer-media"><PromoImage promo={selectedPromo} /></div>
             <div className="drawer-content">
-              <div className="tag-row">{selectedPromo.categories.map((category) => <span className="promo-tag" key={category}>{category}</span>)}</div>
+              <div className="tag-row">
+                {selectedPromo.discountHeadline && (
+                  <span className="promo-discount-badge">{selectedPromo.discountHeadline}</span>
+                )}
+                {selectedPromo.registrationSignal && (
+                  <span
+                    className={`promo-reg-badge ${selectedPromo.registrationSignal.kind === "promo_code" ? "is-code" : ""}`}
+                  >
+                    <ClipboardCheck size={13} aria-hidden="true" />
+                    {selectedPromo.registrationSignal.label}
+                  </span>
+                )}
+                {selectedPromo.categories.map((category) => (
+                  <span className="promo-tag" key={category}>
+                    {category}
+                  </span>
+                ))}
+              </div>
               <div className="drawer-bank"><BankMark bank={selectedPromo.bank} /> {selectedPromo.bank}</div>
               <h2 id="promo-drawer-title">{selectedPromo.promo}</h2>
               <p className="drawer-summary">{selectedPromo.summary || "Open the offer page for the full promotion details."}</p>
+              {selectedPromo.registrationSignal && (
+                <div className={`drawer-reg-callout ${selectedPromo.registrationSignal.kind === "promo_code" ? "is-code" : ""}`}>
+                  <ClipboardCheck size={18} aria-hidden="true" />
+                  <div>
+                    <strong>{selectedPromo.registrationSignal.label}</strong>
+                    <p>{selectedPromo.registrationSignal.note}</p>
+                  </div>
+                </div>
+              )}
               <dl className="detail-list">
-                <div><dt><CalendarDays size={17} /> Dates</dt><dd>{selectedPromo.startDate ? `${formatDate(selectedPromo.startDate)} to ${formatDate(selectedPromo.endDate)}` : formatDate(selectedPromo.endDate)}</dd></div>
+                <div>
+                  <dt><CreditCard size={17} /> Eligible cards</dt>
+                  <dd>
+                    {selectedPromo.cardList.length > 0
+                      ? selectedPromo.cardList.join(", ")
+                      : `Check official ${selectedPromo.bank} offer page`}
+                  </dd>
+                </div>
+                {selectedPromo.minSpend && (
+                  <div>
+                    <dt><Tag size={17} /> Min. spend</dt>
+                    <dd>{selectedPromo.minSpend}</dd>
+                  </div>
+                )}
+                {selectedPromo.maxDiscount && (
+                  <div>
+                    <dt><Tag size={17} /> Max discount</dt>
+                    <dd>{selectedPromo.maxDiscount}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt><CalendarDays size={17} /> Dates</dt>
+                  <dd>
+                    {selectedPromo.startDate
+                      ? `${formatDate(selectedPromo.startDate)} to ${formatDate(selectedPromo.endDate)}`
+                      : formatDate(selectedPromo.endDate)}
+                    {selectedPromo.validDays ? ` (${selectedPromo.validDays})` : ""}
+                  </dd>
+                </div>
                 {selectedPromo.originalDateWording && <div><dt>Source wording</dt><dd>{selectedPromo.originalDateWording}</dd></div>}
               </dl>
               <a className="drawer-offer-link" href={selectedPromo.offerUrl || "#"} target="_blank" rel="noreferrer">Open original offer <ExternalLink size={17} /></a>

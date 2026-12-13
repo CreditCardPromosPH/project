@@ -116,13 +116,17 @@ h1 span { color: var(--blue); }
 .promo-bank-badge .bank-mark-fallback { font-size: 9px; }
 .ending-badge { position: absolute; right: 12px; top: 14px; padding: 7px 9px; border-radius: 7px; color: #8b4710; background: #fff0d8; font-size: 12px; font-weight: 800; }
 .promo-card-body { padding: 24px 24px 17px; }
-.tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
-.promo-tag { display: inline-block; max-width: 100%; overflow: hidden; padding: 7px 10px; border-radius: 5px; color: #33435c; background: #f0f4f8; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.promo-card h2 { margin: 18px 0 12px; color: #202f48; font-size: 24px; line-height: 1.28; letter-spacing: -.55px; }
-.promo-card-body > p { display: -webkit-box; margin: 0 0 18px; overflow: hidden; color: #56657c; font-size: 16px; line-height: 1.48; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.promo-meta { display: flex; gap: 7px; margin-top: 9px; color: #708198; font-size: 14px; line-height: 1.35; }
-.promo-meta span { display: inline-flex; align-items: flex-start; gap: 7px; }
-.promo-meta svg { flex: 0 0 auto; margin-top: 1px; }
+.tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.promo-tag { display: inline-block; max-width: 100%; overflow: hidden; padding: 6px 10px; border-radius: 5px; color: #33435c; background: #f0f4f8; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.promo-discount-badge { display: inline-flex; align-items: center; max-width: 100%; overflow: hidden; padding: 6px 10px; border-radius: 5px; color: #ffffff; background: var(--blue-dark); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.promo-reg-badge { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; overflow: hidden; padding: 6px 10px; border-radius: 5px; color: #92400e; background: #fef3c7; font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.promo-reg-badge.is-code { color: #5b21b6; background: #ede9fe; }
+.promo-card h2 { margin: 16px 0 10px; color: #202f48; font-size: 24px; line-height: 1.28; letter-spacing: -.55px; }
+.promo-card-body > p { display: -webkit-box; margin: 0 0 16px; overflow: hidden; color: #56657c; font-size: 16px; line-height: 1.48; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.promo-meta-stack { display: grid; gap: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.promo-meta { display: flex; gap: 7px; color: #5c6d85; font-size: 13.5px; line-height: 1.35; }
+.promo-meta span { display: inline-flex; align-items: flex-start; gap: 7px; min-width: 0; }
+.promo-meta svg { flex: 0 0 auto; margin-top: 2px; color: #708198; }
 .offer-link { display: inline-flex; align-items: center; gap: 6px; margin: 0 24px 22px; color: var(--blue); font-size: 14px; font-weight: 800; }
 .offer-link:hover, .drawer-offer-link:hover { color: var(--blue-dark); text-decoration: underline; }
 .load-more { display: block; margin: 42px auto 0; padding: 14px 26px; border: 2px solid var(--blue); border-radius: 10px; color: var(--blue); background: white; font-weight: 800; }
@@ -141,6 +145,11 @@ h1 span { color: var(--blue); }
 .drawer-bank { display: inline-flex; align-items: center; gap: 9px; margin: 20px 0 10px; color: var(--muted); font-weight: 800; }
 .drawer-content h2 { margin: 0 0 15px; color: var(--ink); font-size: 32px; line-height: 1.17; letter-spacing: -.8px; }
 .drawer-summary { margin: 0; color: #53627a; font-size: 17px; line-height: 1.55; }
+.drawer-reg-callout { display: flex; align-items: flex-start; gap: 11px; margin-top: 20px; padding: 14px 16px; border: 1px solid #f6d57a; border-radius: 10px; background: #fffbeb; color: #78350f; }
+.drawer-reg-callout.is-code { border-color: #c4b5fd; background: #f5f3ff; color: #4c1d95; }
+.drawer-reg-callout svg { flex: 0 0 auto; margin-top: 2px; }
+.drawer-reg-callout strong { display: block; font-size: 14px; margin-bottom: 3px; }
+.drawer-reg-callout p { margin: 0; font-size: 13.5px; line-height: 1.45; }
 .detail-list { display: grid; gap: 16px; margin: 28px 0; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .detail-list div { display: grid; grid-template-columns: 150px 1fr; gap: 18px; }
 .detail-list dt { display: inline-flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 14px; font-weight: 800; }

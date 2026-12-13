@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, CreditCard, ExternalLink, Tag } from "lucide-react";
+import { ArrowRight, CalendarDays, ClipboardCheck, CreditCard, ExternalLink, Tag } from "lucide-react";
 import type { Bank, Promo, PromoCategoryTag } from "../../lib/schema";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
@@ -361,6 +361,19 @@ export default function HubInteractiveList({
                   <div className={styles.badgeCluster}>
                     {promo.discount_headline && (
                       <span className={styles.discountBadge}>{promo.discount_headline}</span>
+                    )}
+                    {promo.registration_signal && (
+                      <span
+                        className={
+                          promo.registration_signal.kind === "promo_code"
+                            ? styles.promoCodeBadge
+                            : styles.registrationBadge
+                        }
+                        title={promo.registration_signal.note}
+                      >
+                        <ClipboardCheck size={12} aria-hidden="true" />
+                        {promo.registration_signal.label}
+                      </span>
                     )}
                     {promo.status === "ending_soon" && (
                       <span className={styles.endingBadge}>

@@ -6,6 +6,15 @@ import { MERCHANTS } from "../data/merchants.ts";
 import { FLAGSHIP_BY_SLUG, FLAGSHIP_BY_URL, FLAGSHIP_PROMOS } from "../data/flagship-promos.ts";
 import { CURATED_ACQUISITION_OFFERS } from "../data/acquisition-offers.ts";
 import { manilaDate } from "./bank-promos.ts";
+import {
+  extractDiscountHeadline,
+  extractMaxDiscount,
+  extractMinSpend,
+  extractRegistrationSignal,
+  extractValidDays,
+  isDebitOnly,
+  parseCardTypesList,
+} from "./promo-highlights.ts";
 import type {
   AcquisitionOffer,
   AcquisitionOfferType,
@@ -13,6 +22,15 @@ import type {
   PromoCategoryTag,
   PromoLifecycleStatus,
 } from "./schema.ts";
+
+export {
+  extractDiscountHeadline,
+  extractMaxDiscount,
+  extractMinSpend,
+  extractRegistrationSignal,
+  extractValidDays,
+  isDebitOnly,
+};
 
 export type RawPromoRecord = {
   id: string;
@@ -68,88 +86,6 @@ export function computeLifecycleStatus(
     return { status: "ending_soon", daysRemaining, isDateConfirmed };
   }
   return { status: "active", daysRemaining, isDateConfirmed };
-}
-
-export function isDebitOnly(cardTypes: string): boolean {
-  const lower = cardTypes.toLowerCase();
-  return (
-    lower.includes("debit") &&
-    !/(credit|visa|mastercard|jcb|unionpay|american express|amex)/.test(lower)
-  );
-}
-
-export function extractDiscountHeadline(title: string, summary: string): string | null {
-  const text = `${title} ${summary}`;
-
-  if (/\b(no annual fee for life|naffl|free annual fee for life|lifetime of free annual fees)\b/i.test(text)) {
-    return "NAFFL";
-  }
-
-  const percentMatch = text.match(/\b(up to\s+)?(\d{1,2})%\s*(off|discount|cashback|cash back|rebate)\b/i);
-  if (percentMatch) {
-    const prefix = percentMatch[1] ? "Up to " : "";
-    const pct = percentMatch[2];
-    const kind = percentMatch[3].toLowerCase().startsWith("cash")
-      ? "Cashback"
-      : percentMatch[3].toLowerCase() === "rebate"
-        ? "Rebate"
-        : "OFF";
-    return `${prefix}${pct}% ${kind}`;
-  }
-
-  const pesoCashback = text.match(
-    /\b(up to\s+)?((?:₱|php|p)\s?[\d,]+(?:\.\d+)?k?)\s*(?:welcome\s+)?(cashback|cash back|rebate|off|discount|voucher|egc|egift|e-gift)\b/i,
-  );
-  if (pesoCashback) {
-    const prefix = pesoCashback[1] ? "Up to " : "";
-    const rawAmount = pesoCashback[2].replace(/^(?:php|p)\s*/i, "₱").replace(/\s+/g, "");
-    const label = pesoCashback[3].toLowerCase().startsWith("cash")
-      ? "Cashback"
-      : pesoCashback[3].toUpperCase() === "EGC"
-        ? "eGC"
-        : pesoCashback[3][0].toUpperCase() + pesoCashback[3].slice(1).toLowerCase();
-    return `${prefix}${rawAmount} ${label}`;
-  }
-
-  const zeroInstallment = text.match(/\b0%\s*(?:interest|installment|sip|real 0%)(?:\s*(?:up to|for)\s*(\d{1,2})\s*(?:months|mos\.?))?/i);
-  if (zeroInstallment) {
-    return zeroInstallment[1] ? `0% up to ${zeroInstallment[1]} mos` : "0% Installment";
-  }
-
-  if (/\bbuy\s*1\s*(?:get|take)\s*1\b|\b1\s*\+\s*1\b/i.test(text)) {
-    return "Buy 1 Get 1";
-  }
-
-  if (/\bfree\s+(?:lounge|access|night|gift|delivery)\b/i.test(text)) {
-    const m = text.match(/\bfree\s+(lounge|access|night|gift|delivery)\b/i);
-    if (m) return `FREE ${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}`;
-  }
-
-  return null;
-}
-
-export function extractMinSpend(text: string): string | null {
-  const match = text.match(
-    /(?:minimum|min\.?)\s+(?:single-receipt\s+)?(?:spend|bill|purchase|order)(?:\s+of)?\s*((?:₱|php|p)\s?[\d,]+(?:\.\d+)?)/i,
-  );
-  if (!match) return null;
-  return match[1].replace(/^(?:php|p)\s*/i, "₱").replace(/\s+/g, "");
-}
-
-export function extractMaxDiscount(text: string): string | null {
-  const match = text.match(
-    /(?:maximum|max\.?|capped at|cap of)\s+(?:discount|cashback|rebate|savings)?(?:\s+of)?\s*((?:₱|php|p)\s?[\d,]+(?:\.\d+)?)/i,
-  );
-  if (!match) return null;
-  return match[1].replace(/^(?:php|p)\s*/i, "₱").replace(/\s+/g, "");
-}
-
-export function extractValidDays(text: string): string | null {
-  const lower = text.toLowerCase();
-  if (/\bmon(?:day)?\s*(?:to|–|-)\s*fri(?:day)?\b|\bweekdays?\s+only\b/.test(lower)) return "Weekdays (Mon–Fri)";
-  if (/\bweekends?\s+only\b|\bsat(?:urday)?\s*(?:&|and|to|-)\s*sun(?:day)?\b/.test(lower)) return "Weekends";
-  if (/\bavailable daily\b|\bdaily\b/.test(lower)) return "Daily";
-  return null;
 }
 
 export function deriveCategoryTags(raw: RawPromoRecord): PromoCategoryTag[] {
@@ -252,12 +188,7 @@ export function normalizePromoRecord(raw: RawPromoRecord, today: string): Promo 
   const merchantIds = new Set(deriveMerchantIds(raw, tagList));
   override?.extra_merchant_ids?.forEach((m) => merchantIds.add(m));
 
-  const parsedCards = raw.cardTypes
-    ? raw.cardTypes
-        .split(/\s*;\s*/)
-        .map((c) => c.trim())
-        .filter(Boolean)
-    : [];
+  const parsedCards = parseCardTypesList(raw.cardTypes);
 
   const eligibleCards = override?.eligible_cards?.length
     ? override.eligible_cards
@@ -272,6 +203,10 @@ export function normalizePromoRecord(raw: RawPromoRecord, today: string): Promo 
   const maxDiscount =
     override?.max_discount !== undefined ? override.max_discount : extractMaxDiscount(combinedText);
   const validDays = override?.valid_days ?? extractValidDays(combinedText);
+  const registrationSignal = extractRegistrationSignal(
+    override?.title ?? raw.promo,
+    override?.mechanics_summary?.join(" ") ?? raw.summary,
+  );
 
   const mechanicsSummary = override?.mechanics_summary?.length
     ? override.mechanics_summary
@@ -296,6 +231,7 @@ export function normalizePromoRecord(raw: RawPromoRecord, today: string): Promo 
     valid_from: start,
     valid_until: validCalendarDate(raw.endDate),
     valid_days: validDays,
+    registration_signal: registrationSignal,
     mechanics_summary: mechanicsSummary,
     full_mechanics_sections: override?.full_mechanics_sections,
     external_url: raw.offerUrl,
@@ -391,6 +327,10 @@ export function getFlagshipPromos(today = manilaDate()): Promo[] {
         valid_from: null,
         valid_until: null,
         valid_days: def.valid_days ?? null,
+        registration_signal: extractRegistrationSignal(
+          def.title ?? def.discount_headline,
+          def.mechanics_summary.join(" "),
+        ),
         mechanics_summary: def.mechanics_summary,
         full_mechanics_sections: def.full_mechanics_sections,
         external_url: def.match_external_url,

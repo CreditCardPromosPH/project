@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import meta from "../app/data/meta.json" with { type: "json" };
+import clientPromos from "../app/data/promos-client.json" with { type: "json" };
 import { bankGuideForSlug, bankGuides, bankPagePath, legacyBankPagePath } from "../app/lib/bank-guide.ts";
 import { categoryGuideForSlug, categoryGuides } from "../app/lib/category-guide.ts";
 import { bankDirectoryUrl, bankPromosForPage, currentPromosForPage, manilaDate, promoStatus, selectCategoryPromos } from "../app/lib/bank-promos.ts";
 import { computeLifecycleStatus, getAllNormalizedPromos, getFlagshipPromoBySlug, getFlagshipPromos } from "../app/lib/promos-engine.ts";
+import {
+  extractDiscountHeadline,
+  extractMinSpend,
+  extractRegistrationSignal,
+  formatCompactCardTypes,
+} from "../app/lib/promo-highlights.ts";
 import { ALL_HUBS, hubForSlug, promosForHub } from "../app/lib/hubs.ts";
 import { FLAGSHIP_PROMOS } from "../app/data/flagship-promos.ts";
 
@@ -120,4 +127,47 @@ test("hybrid promo model defaults has_detail_page=false and opts in only flagshi
   const bpiHub = hubForSlug("bpi-credit-card-promos");
   const { active } = promosForHub(bpiHub, all);
   assert.ok(active.length > 50);
+});
+
+test("promo highlight extractors surface discounts, registration flags, and compact card types", () => {
+  assert.equal(extractDiscountHeadline("Up to 24 months FlexipayZero at Lazada", ""), "0% up to 24 mos");
+  assert.equal(extractDiscountHeadline("Shopee: 12.12 Sale Promo", "Get up to PHP 8,000 off"), "Up to ₱8,000 OFF");
+  assert.equal(extractDiscountHeadline("Save Php 200 at WalterMart.com", ""), "₱200 OFF");
+  assert.equal(extractDiscountHeadline("Visa Holiday Shop Anywhere", "Grab up to PHP 10,500 worth of free eGCs"), "Up to ₱10,500 eGC");
+  assert.equal(extractMinSpend("minimum FlexipayZero spend of PHP 10,000"), "₱10,000");
+
+  assert.equal(
+    extractRegistrationSignal("Visa Holiday Shop Anywhere", "Grab eGCs when you register and Shop Anywhere")?.kind,
+    "required",
+  );
+  assert.equal(
+    extractRegistrationSignal("65% OFF at Photobook", "with promo code EWBPERKSPB on checkout")?.label,
+    "Code: EWBPERKSPB",
+  );
+  assert.equal(
+    extractRegistrationSignal("Spend Anywhere Promo", "Earn up to ₱8,000 cashback this holiday")?.kind,
+    "check",
+  );
+  assert.equal(
+    extractRegistrationSignal("Dining Promo", "Enjoy 20% off with no registration required"),
+    null,
+  );
+
+  assert.equal(formatCompactCardTypes("Titanium Mastercard; Platinum Mastercard; World Mastercard"), "Titanium Mastercard, Platinum Mastercard +1 more");
+  assert.equal(formatCompactCardTypes(""), null);
+});
+
+test("exported promos fix misclassified categories and expose cardTypes to client bundle", () => {
+  assert.ok(clientPromos.some((p) => typeof p.cardTypes === "string" && p.cardTypes.length > 0));
+  const cafe1228 = clientPromos.find((p) => p.promo.includes("Cafe 1228"));
+  assert.ok(cafe1228?.categories.includes("Dining"));
+  assert.ok(!cafe1228?.categories.includes("Health & Wellness"));
+
+  const jalYoga = clientPromos.find((p) => p.bank === "BPI" && p.promo.includes("Jal Yoga"));
+  assert.ok(jalYoga?.categories.includes("Health & Wellness"));
+  assert.ok(!jalYoga?.categories.includes("Shopping"));
+
+  const smithGrill = clientPromos.find((p) => p.promo.includes("Smith & Wollensky Grill"));
+  assert.ok(smithGrill?.categories.includes("Dining"));
+  assert.ok(!smithGrill?.categories.includes("Installments & Financing"));
 });

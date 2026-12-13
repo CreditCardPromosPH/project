@@ -1,3 +1,5 @@
+import type { RegistrationSignal } from "./promo-highlights.ts";
+
 export type PromoCategoryTag =
   | "50-off-dining"
   | "dining"
@@ -106,6 +108,7 @@ export type Promo = {
   valid_from: string | null;
   valid_until: string | null;
   valid_days: string | null;
+  registration_signal: RegistrationSignal | null;
   mechanics_summary: string[];
   full_mechanics_sections?: FlagshipMechanicsSection[];
   external_url: string;

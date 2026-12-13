@@ -68,6 +68,42 @@ def is_recently_expired(value, today=None, retention_days=EXPIRED_RETENTION_DAYS
         return False
 
 
+def has_any_pattern(text, patterns):
+    return any(re.search(pattern, text) for pattern in patterns)
+
+
+DINING_TITLE_PATTERNS = (
+    r"\b(?:dine|dining|restaurant|resto|cafe|café|coffee|bakery|bakeshop|patisserie|buffet|bistro|grill|steakhouse|ramen|sushi|eatery|bar\s*&\s*grill|kitchen|bento|ensaimada|matcha|pizza|noodle|dim\s*sum|samgyupsal|izakaya|shabu|cuisine|foodlab|gourmet|sutukil|lechon)\b",
+    r"\b(?:red ribbon|yoshinoya|starbucks|jollibee|chowking|mang inasal|shakeys|shakey's|vikings|ni[uú] by vikings|bistro group|italianni|tgifridays|tgi fridays|texas roadhouse|watami|denny's|modern shang|wildflour|mary grace|conti's|goldilocks|krispy kreme|j\.?co|tim hortons|bo's coffee|cibo|manam|din tai fung)\b",
+)
+DINING_TITLE_EXCLUDES = (
+    r"\bkitchen\s*aid\b",
+    r"\bkitchenware\b",
+)
+HEALTH_TITLE_PATTERNS = (
+    r"\b(?:health|wellness|beauty|diagnostic|clinic|dental|dentist|skin|aesthetics?|dermatolog\w*|slimming|spa|salon|pharmacy|drugstore|optical|optometr\w*|fitness|gym|yoga|pilates|kinetix|curves|hospital|medical|massage|nails?|hair\s*care|color\s+my\s+hair|belo|aivee|remedy|moesthetics|healthway|ogawa|veterinary)\b",
+)
+INSTALLMENT_TITLE_PATTERNS = (
+    r"(?<!\d)0%\b",
+    r"\b(?:installments?|buy\s+now\s+pay\s+later|pay\s+later|bnpl|flexipay\w*|cash2go|unli\s*zero|easyplan|paylite|charge\s*light|light\s+plan|zero\s+interest|balance\s+conversion|s\.?i\.?p\.?)\b",
+)
+TRAVEL_TITLE_PATTERNS = (
+    r"\b(?:travel|hotel|hotels|resort|resorts|stay|stays|staycation|flight|flights|airline|airlines|airasia|airmiles|agoda|booking\.com|klook|trip\.com|tour|vacation|airport|naia|pagss|marhaba|priority\s+pass|dragonpass|loungekey|plaza\s+premium|cruise|disneyland|accor|wyndham|crowne\s+plaza|holiday\s+inn|boracay|safaris?|visa\s+processing|esim|cherry\s+roam|car\s+rental|rent\s+a\s+car)\b",
+)
+SHOPPING_TITLE_PATTERNS = (
+    r"\b(?:shopping|shop|store|stores|mall|grocery|groceries|supermarket|puregold|fashion|apparel|technology|appliance|appliances|electronics|jewelry|jewelmer|miniso|lazada|shopee|zalora|zara|sperry|keds|merrell|gap|old\s+navy|banana\s+republic|rustan's|power\s+mac|beyond\s+the\s+box|digital\s+walker|silicon\s+valley|luggage|bags|our\s+home|ikea|ace\s+hardware|potico|flowerstore|bodega\s+sale|outlets?|sm\s+store|robinsons|unimart|s&r|landers|watsons|7-eleven|lawson)\b",
+)
+ONLINE_TITLE_PATTERNS = (
+    r"\b(?:online|e-?commerce|foodpanda|grabfood|grab|qr\s*ph|digital|bdo\s+pay|payeasy|google\s+pay|apple\s+pay|shopee|lazada|zalora|agoda|klook|booking\.com|photobook|waltermart\.com|potico\.ph|flowerstore\.ph|esim)\b",
+)
+SERVICES_TITLE_PATTERNS = (
+    r"\b(?:services?|insurance|automotive|car\s+care|fuel|gasoline|gas\s+station|petron|shell|caltex|seaoil|unioil|utility|utilities|bills2pay|bills\s+payment|auto-?charge|vfs\s+global|uitf|fx\s+conversion|events?\s+hall|conference|convention\s+center|veterinary)\b",
+)
+WELCOME_TITLE_PATTERNS = (
+    r"\b(?:welcome\s+(?:gift|cashback|bonus|offer|reward)|naffl|no\s+annual\s+fee\s+for\s+life|free[\s-]for[\s-]life|annual\s+fee\s+for\s+life|new\s+card|member-get-member|referral|acquisition|second\s+\w+\s+credit\s+card)\b",
+)
+
+
 def normalize_categories(raw_categories, promo, summary):
     raw_text = " ".join(raw_categories).lower()
     categories = []
@@ -93,24 +129,84 @@ def normalize_categories(raw_categories, promo, summary):
     if "welcome" in raw_text:
         add("Welcome Gift")
 
+    title_lower = promo.lower()
+    summary_lower = summary.lower()
+    combined_lower = f"{title_lower} {summary_lower}".strip()
+
+    title_is_dining = has_any_pattern(title_lower, DINING_TITLE_PATTERNS) and not has_any_pattern(
+        title_lower, DINING_TITLE_EXCLUDES
+    )
+    title_is_health = has_any_pattern(title_lower, HEALTH_TITLE_PATTERNS) and not (
+        re.search(r"\b(?:hotel|resort)\b", title_lower) and not re.search(r"\b(?:spa|wellness|clinic|hospital)\b", title_lower)
+    )
+    title_is_installment = has_any_pattern(title_lower, INSTALLMENT_TITLE_PATTERNS)
+    title_is_travel = has_any_pattern(title_lower, TRAVEL_TITLE_PATTERNS)
+    title_is_welcome = has_any_pattern(title_lower, WELCOME_TITLE_PATTERNS)
+
+    # High-confidence title enrichments & corrections for common bank CMS mislabels.
+    if title_is_installment:
+        add("Installments & Financing")
+    if title_is_dining:
+        add("Dining")
+    if title_is_health:
+        add("Health & Wellness")
+    if title_is_welcome:
+        add("Welcome Gift")
+    if re.search(r"\b(?:airline|airlines|airasia|airport|naia|pagss|marhaba|priority\s+pass|dragonpass|loungekey)\b", title_lower):
+        add("Travel & Leisure")
+
+    # Correct clear single-tag CMS mislabels (e.g., BPI tagging restaurants under Health & Wellness,
+    # pure fitness/medical/optical promos under Shopping, or airline installments under Dining).
+    if raw_categories:
+        if (
+            "Health & Wellness" in categories
+            and title_is_dining
+            and not title_is_health
+            and not has_any_pattern(summary_lower, (r"\b(?:spa|wellness|clinic|dental|skin|gym|fitness|yoga|massage|medical|hospital|optical)\b",))
+        ):
+            categories = [c for c in categories if c != "Health & Wellness"]
+
+        if (
+            "Dining" in categories
+            and re.search(r"\b(?:airline|airlines|airasia|flights?)\b", title_lower)
+            and not title_is_dining
+            and not re.search(r"\b(?:dine|dining|restaurant|food|buffet|meal)\b", summary_lower)
+        ):
+            categories = [c for c in categories if c != "Dining"]
+
+        if (
+            "Shopping" in categories
+            and title_is_health
+            and not has_any_pattern(title_lower, SHOPPING_TITLE_PATTERNS)
+            and not re.search(r"\b(?:retail|apparel|fashion|electronics|appliance|grocery|department\s+store|merchandise)\b", summary_lower)
+        ):
+            categories = [c for c in categories if c != "Shopping"]
+
+    # Fallback when raw bank labels are generic/absent (e.g. RCBC, BankCom, or unlabeled BPI entries).
     if not categories:
-        text = promo.lower()
-        if any(term in text for term in ("dine", "dining", "restaurant", "food", "cafe", "coffee", "ramen")):
+        if has_any_pattern(combined_lower, DINING_TITLE_PATTERNS) and not has_any_pattern(
+            title_lower, DINING_TITLE_EXCLUDES
+        ):
             add("Dining")
-        if any(term in text for term in ("shopping", "shop", "store", "mall", "grocery", "fashion", "technology", "appliance", "electronics", "jewelry", "miniso", "lazada", "shopee", "zara", "sperry", "keds", "merrell")):
+        if has_any_pattern(combined_lower, SHOPPING_TITLE_PATTERNS):
             add("Shopping")
-        if any(term in text for term in ("travel", "hotel", "resort", "stay", "flight", "airline", "agoda", "booking", "trip", "tour", "vacation", "holiday", "airport", "entertainment")):
+        if has_any_pattern(combined_lower, TRAVEL_TITLE_PATTERNS) or re.search(
+            r"\b(?:entertainment|concert|musical|theater|theatre|tickets?|overseas|abroad)\b", combined_lower
+        ):
             add("Travel & Leisure")
-        if any(term in text for term in ("installment", "buy now pay later", "pay later", "flexipay", "cash2go", "0%")):
+        if has_any_pattern(combined_lower, INSTALLMENT_TITLE_PATTERNS):
             add("Installments & Financing")
-        if any(term in text for term in ("online", "e-commerce", "ecommerce", "foodpanda", "qr ph", "digital", "bdo pay", "payeasy")):
+        if has_any_pattern(combined_lower, ONLINE_TITLE_PATTERNS):
             add("Online")
-        if any(term in text for term in ("service", "insurance", "automotive", "car care", "fuel", "gas station", "utility")):
+        if has_any_pattern(combined_lower, SERVICES_TITLE_PATTERNS):
             add("Services")
-        if any(term in text for term in ("health", "wellness", "beauty", "diagnostic", "clinic", "dental", "skin", "spa", "salon", "pharmacy", "optical", "fitness")):
+        if has_any_pattern(combined_lower, HEALTH_TITLE_PATTERNS) and not (
+            re.search(r"\b(?:hotel|resort)\b", title_lower) and not re.search(r"\b(?:spa|wellness|clinic|hospital)\b", title_lower)
+        ):
             add("Health & Wellness")
-        if any(term in text for term in ("welcome", "naffl", "new card", "member-get-member", "referral", "acquisition")):
+        if has_any_pattern(combined_lower, WELCOME_TITLE_PATTERNS):
             add("Welcome Gift")
+
     if not categories:
         add("Other")
 
@@ -244,6 +340,7 @@ def main():
             "startDate": promo["startDate"],
             "endDate": promo["endDate"],
             "dateCheck": promo["dateCheck"],
+            "cardTypes": promo["cardTypes"],
             "offerUrl": promo["offerUrl"],
             "imageUrl": promo["imageUrl"],
             "originalDateWording": promo["originalDateWording"],
