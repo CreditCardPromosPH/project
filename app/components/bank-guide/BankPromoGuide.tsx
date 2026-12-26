@@ -159,7 +159,7 @@ export default function BankPromoGuide({ guide }: { guide: BankGuide }) {
 
         <section className={styles.editorial} aria-labelledby="compare-heading">
           <h2 id="compare-heading">How to choose the right {guide.bank} promo</h2>
-          <div className={styles.copy}><p>Start with a purchase you already plan to make. For dining, compare the final bill after any discount cap and minimum spend. For travel, compare the total booking cost and available dates. For installments, check the total amount payable and the payment schedule.</p><p>Our selection is organized by category and favors recently added listings with usable dates. It is not a ranking of the best deals. For offers from other banks, visit our <Link href="/credit-card-promos-philippines">Philippine credit card promo guide</Link>.</p></div>
+          <div className={styles.copy}><p>Start with a purchase you already plan to make. For dining, compare the final bill after any discount cap and minimum spend. For travel, compare the total booking cost and available dates. For installments, check the total amount payable and the payment schedule.</p><p>Our selection is organized by category and favors recently added listings with usable dates. It is not a ranking of the best deals. For offers from other banks, visit our <Link href="/">Philippine credit card promo directory</Link>.</p></div>
         </section>
 
         <section className={styles.editorial} aria-labelledby="faq-heading">

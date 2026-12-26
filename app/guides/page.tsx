@@ -68,14 +68,6 @@ export default function GuidesPage() {
       updated: updatedLabel,
       kicker: `${guide.label} promo guide`,
     })),
-    {
-      title: "Credit Card Promos Philippines: Best Current Offers",
-      description:
-        "A practical guide to comparing Philippine credit card promos by bank, promo type, reward value, and expiry date.",
-      href: "/credit-card-promos-philippines",
-      updated: updatedLabel,
-      kicker: "Credit card promo guide",
-    },
   ];
 
   return (

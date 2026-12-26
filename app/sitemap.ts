@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const dataPages = [
     "",
     "/guides",
-    "/credit-card-promos-philippines",
     ...ALL_HUBS.map((hub) => hub.path),
     ...categoryGuides.map((guide) => guide.path),
   ];

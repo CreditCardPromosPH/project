@@ -11,6 +11,7 @@ import type { HubDefinition } from "../../lib/schema";
 import PromoOutboundLink from "../PromoOutboundLink";
 import AcquisitionOffersList from "./AcquisitionOffersList";
 import BankLogoBadge from "./BankLogoBadge";
+import HubComparisonTable from "./HubComparisonTable";
 import HubInteractiveList from "./HubInteractiveList";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
@@ -283,6 +284,14 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
               ))}
             </div>
           </section>
+        )}
+
+        {/* Comparison table for NAFFL and Airport Lounge hubs */}
+        {(hub.id === "naffl" || hub.id === "airport-lounge") && (
+          <HubComparisonTable
+            kind={hub.id === "naffl" ? "naffl" : "lounge"}
+            promos={active}
+          />
         )}
 
         {/* Curated Acquisition Offers (NAFFL / Welcome Gifts Tier 1 Hubs) */}
