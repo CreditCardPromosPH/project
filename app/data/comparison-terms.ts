@@ -4,12 +4,15 @@ export type NafflTerms = {
   cards: string; // bank & eligible cards
   minSpend: string; // minimum spend + timeframe
   eligibility: string;
+  deadlineOverride?: string; // overrides promo.valid_until when official application window differs
 };
 
 export type LoungeTerms = {
   cards: string;
   lounges: string;
   perk: string; // visit limit / perk summary
+  replacesLoungeEntryId?: string; // evergreen LOUNGE_CARD_ENTRIES id superseded while this promo is active
+  excludeFromTable?: boolean; // hide non-free promos (e.g. points redemptions) from the free lounge table
 };
 
 export const NAFFL_TERMS: Record<string, NafflTerms> = {
@@ -20,6 +23,7 @@ export const NAFFL_TERMS: Record<string, NafflTerms> = {
       "₱50,000 (BPI Signature: ₱600,000), within the spend period for your approval date; promo registration required",
     eligibility:
       "No existing principal BPI credit card, and none cancelled in the 12 months before applying",
+    deadlineOverride: "App ended Dec 15, 2026",
   },
   e454613d0e994ee2: {
     cards:
@@ -58,6 +62,7 @@ export const LOUNGE_TERMS: Record<string, LoungeTerms> = {
       "RCBC Visa Infinite, RCBC World Mastercard, RCBC Hexagon Club Priority World Mastercard",
     lounges: "PAGSS International Lounge, NAIA Terminal 3",
     perk: "Unlimited free visits during the promo; Visa Infinite also covers 1 companion. No minimum spend. International boarding pass from NAIA T3 required",
+    replacesLoungeEntryId: "lounge-rcbc-pagss-t3",
   },
   dc9ddb14dab1d57d: {
     cards: "RCBC UnionPay Diamond Credit Card",
@@ -68,6 +73,7 @@ export const LOUNGE_TERMS: Record<string, LoungeTerms> = {
     cards: "RCBC Credit Cards",
     lounges: "PAGSS International Lounge, NAIA Terminal 1",
     perk: "Not free: 19,800 Rewards Points = 1 lounge access (voucher)",
+    excludeFromTable: true,
   },
   "312722dd17ab9e98": {
     cards: SEE_BANK_TERMS,
