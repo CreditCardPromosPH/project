@@ -121,7 +121,19 @@ h1 span { color: var(--blue); }
 .promo-discount-badge { display: inline-flex; align-items: center; max-width: 100%; overflow: hidden; padding: 6px 10px; border-radius: 5px; color: #ffffff; background: var(--blue-dark); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .promo-reg-badge { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; overflow: hidden; padding: 6px 10px; border-radius: 5px; color: #92400e; background: #fef3c7; font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .promo-reg-badge.is-code { color: #5b21b6; background: #ede9fe; }
-.promo-card h2 { margin: 16px 0 10px; color: #202f48; font-size: 24px; line-height: 1.28; letter-spacing: -.55px; }
+.promo-card h3 { margin: 16px 0 10px; color: #202f48; font-size: 24px; line-height: 1.28; letter-spacing: -.55px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.hub-quick-links { margin: 16px 0 0; }
+.hub-quick-links-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.hub-quick-links-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; -webkit-overflow-scrolling: touch; }
+.hub-quick-links-row a { flex: 0 0 auto; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: white; color: #24344f; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.hub-quick-links-row a:hover { border-color: var(--blue); color: var(--blue-dark); }
+.site-footer { border-top: 1px solid var(--line); background: white; }
+.site-footer-inner { width: min(100% - 64px, 1780px); margin: 0 auto; padding: 36px 0 48px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+.site-footer h2 { margin: 0 0 12px; font-size: 15px; letter-spacing: 0; }
+.site-footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.site-footer a { color: #40506a; font-size: 14px; font-weight: 700; }
+.site-footer a:hover { color: var(--blue); text-decoration: underline; }
 .promo-card-body > p { display: -webkit-box; margin: 0 0 16px; overflow: hidden; color: #56657c; font-size: 16px; line-height: 1.48; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .promo-meta-stack { display: grid; gap: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .promo-meta { display: flex; gap: 7px; color: #5c6d85; font-size: 13.5px; line-height: 1.35; }
@@ -250,7 +262,7 @@ h1 span { color: var(--blue); }
 .guides-index-note p { margin: 0; }
 
 @media (max-width: 1320px) {
-  .site-header-inner, .page-content { width: min(100% - 40px, 1180px); }
+  .site-header-inner, .page-content, .site-footer-inner { width: min(100% - 40px, 1180px); }
   .site-header-inner { gap: 22px; }
   .promo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filter-panel { grid-template-columns: 1fr 1.25fr; }
@@ -273,7 +285,8 @@ h1 span { color: var(--blue); }
   .sort-control select { flex: 1; }
   .filter-panel { grid-template-columns: 1fr; gap: 25px; padding: 24px 20px; }
   .promo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .promo-card h2 { font-size: 20px; }
+  .promo-card h3 { font-size: 20px; }
+  .site-footer-inner { width: min(100% - 32px, 680px); grid-template-columns: 1fr 1fr; }
   .promo-card-body { padding: 18px 18px 14px; }
   .offer-link { margin-left: 18px; margin-right: 18px; }
 }
@@ -287,7 +300,8 @@ h1 span { color: var(--blue); }
   .legal-copy { font-size: 16px; }
   .legal-copy h2 { font-size: 22px; }
   .promo-grid { grid-template-columns: 1fr; }
-  .promo-card h2 { font-size: 23px; }
+  .promo-card h3 { font-size: 23px; }
+  .site-footer-inner { width: calc(100% - 28px); grid-template-columns: 1fr; }
   .listing-toolbar { align-items: flex-start; flex-direction: column; gap: 5px; }
   .last-checked { font-size: 13px; }
   .filter-options { gap: 8px; }

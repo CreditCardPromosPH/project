@@ -46,7 +46,12 @@ export function formatPromoDate(value: string | null, bank = "the bank") {
 export function bankDirectoryUrl(bank: string, category?: string) {
   const params = new URLSearchParams({ bank });
   if (category) params.set("category", category);
-  return `/?${params.toString()}#top`;
+  return `/#${params.toString()}`;
+}
+
+export function categoryDirectoryUrl(category: string) {
+  const params = new URLSearchParams({ category });
+  return `/#${params.toString()}`;
 }
 
 export function bankPromosForPage(promos: BankPromo[], bank: string, today: string) {

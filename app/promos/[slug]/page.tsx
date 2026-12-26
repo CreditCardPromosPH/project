@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import FlagshipPromoView from "../../components/hub/FlagshipPromoView";
 import { FLAGSHIP_PROMOS } from "../../data/flagship-promos";
 import { getFlagshipPromoBySlug } from "../../lib/promos-engine";
+import { DEFAULT_OG_IMAGE } from "../../lib/site-metadata";
 
 export const dynamicParams = false;
 export const revalidate = 3600;
@@ -37,6 +38,7 @@ export async function generateMetadata({
       siteName: "CreditCardPromos.ph",
       locale: "en_PH",
       type: "article",
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary",

@@ -64,11 +64,13 @@ test("category counts can overlap while cards do not repeat; empty categories di
   assert.equal(selectCategoryPromos([], [{ category: "Dining" }]).length, 0);
 });
 
-test("view-all links preserve both directory filters", () => {
+test("view-all links preserve both directory filters in a non-crawlable hash", () => {
   const link = new URL(bankDirectoryUrl("BDO", "Installments & Financing"), "https://www.creditcardpromos.ph");
-  assert.equal(link.searchParams.get("bank"), "BDO");
-  assert.equal(link.searchParams.get("category"), "Installments & Financing");
-  assert.equal(link.hash, "#top");
+  assert.equal(link.pathname, "/");
+  assert.equal(link.search, "");
+  const hashParams = new URLSearchParams(link.hash.slice(1));
+  assert.equal(hashParams.get("bank"), "BDO");
+  assert.equal(hashParams.get("category"), "Installments & Financing");
 });
 
 test("every directory bank has a canonical hub path and legacy redirect path", () => {

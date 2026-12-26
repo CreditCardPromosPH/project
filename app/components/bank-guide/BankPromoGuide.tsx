@@ -4,6 +4,7 @@ import promosJson from "../../data/promos.json";
 import meta from "../../data/meta.json";
 import { bankDirectoryUrl, bankPromosForPage, formatPromoDate, manilaDate, promoStatus, selectCategoryPromos } from "../../lib/bank-promos";
 import type { BankGuide } from "../../lib/bank-guide";
+import PromoOutboundLink from "../PromoOutboundLink";
 import PromoImage from "./PromoImage";
 import styles from "./page.module.css";
 
@@ -134,7 +135,7 @@ export default function BankPromoGuide({ guide }: { guide: BankGuide }) {
                         <div><dt><CreditCard size={16} aria-hidden="true" /><span className={styles.srOnly}>Card type</span></dt><dd>{promo.cardTypes ? promo.cardTypes.replaceAll(";", " / ") : "Check official terms"}</dd></div>
                         <div><dt><CalendarDays size={16} aria-hidden="true" /><span className={styles.srOnly}>Listed end date</span></dt><dd>{promoStatus(promo, today) === "check" ? `Confirm dates with ${guide.bank}` : <>Listed until <time dateTime={promo.endDate!}>{formatPromoDate(promo.endDate, guide.bank)}</time></>}</dd></div>
                       </dl>
-                      {promo.offerUrl ? <a className={styles.officialLink} href={promo.offerUrl} target="_blank" rel="noopener noreferrer" aria-label={`View official ${guide.bank} offer: ${promo.promo} (opens in a new tab)`}>View official {guide.bank} offer <ExternalLink size={15} aria-hidden="true" /></a> : <span className={styles.missingLink}>Official link unavailable</span>}
+                      {promo.offerUrl ? <PromoOutboundLink className={styles.officialLink} href={promo.offerUrl} target="_blank" rel="noopener noreferrer" bank={guide.bank} category={promo.categories[0] ?? ""} promoTitle={promo.promo} aria-label={`View official ${guide.bank} offer: ${promo.promo} (opens in a new tab)`}>View official {guide.bank} offer <ExternalLink size={15} aria-hidden="true" /></PromoOutboundLink> : <span className={styles.missingLink}>Official link unavailable</span>}
                     </div>
                   </article>
                 ))}

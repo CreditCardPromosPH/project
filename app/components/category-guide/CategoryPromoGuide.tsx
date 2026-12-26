@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, ChevronRight, CreditCard, ExternalLink } from
 import promosJson from "../../data/promos.json";
 import meta from "../../data/meta.json";
 import { bankDirectoryUrl, currentPromosForPage, formatPromoDate, manilaDate, promoStatus } from "../../lib/bank-promos";
+import PromoOutboundLink from "../PromoOutboundLink";
 import { bankGuides } from "../../lib/bank-guide";
 import { categoryGuides, type CategoryGuide } from "../../lib/category-guide";
 import PromoImage from "../bank-guide/PromoImage";
@@ -72,7 +73,7 @@ export default function CategoryPromoGuide({ guide }: { guide: CategoryGuide }) 
         </nav>
         <div className={styles.intro}>
           <p className={styles.kicker}>Promo category guide</p>
-          <h1>{guide.label} Credit Card Promos Philippines</h1>
+          <h1>{guide.heading}</h1>
           <p className={styles.lede}>{guide.intro}</p>
           <div className={styles.introLinks}>
             <span><CalendarDays size={16} aria-hidden="true" /> Last checked <time dateTime={meta.checkedAt}>{formatPromoDate(meta.checkedAt)}</time></span>
@@ -109,7 +110,7 @@ export default function CategoryPromoGuide({ guide }: { guide: CategoryGuide }) 
                       <div><dt><CreditCard size={16} aria-hidden="true" /><span className={styles.srOnly}>Card type</span></dt><dd>{promo.cardTypes ? promo.cardTypes.replaceAll(";", " / ") : "Check official terms"}</dd></div>
                       <div><dt><CalendarDays size={16} aria-hidden="true" /><span className={styles.srOnly}>Listed end date</span></dt><dd>{promoStatus(promo, today) === "check" ? `Confirm dates with ${section.bank}` : <>Listed until <time dateTime={promo.endDate!}>{formatPromoDate(promo.endDate, section.bank)}</time></>}</dd></div>
                     </dl>
-                    {promo.offerUrl ? <a className={styles.officialLink} href={promo.offerUrl} target="_blank" rel="noopener noreferrer" aria-label={`View official ${section.bank} offer: ${promo.promo} (opens in a new tab)`}>View official {section.bank} offer <ExternalLink size={15} aria-hidden="true" /></a> : <span className={styles.missingLink}>Official link unavailable</span>}
+                    {promo.offerUrl ? <PromoOutboundLink className={styles.officialLink} href={promo.offerUrl} target="_blank" rel="noopener noreferrer" bank={section.bank} category={guide.category} promoTitle={promo.promo} aria-label={`View official ${section.bank} offer: ${promo.promo} (opens in a new tab)`}>View official {section.bank} offer <ExternalLink size={15} aria-hidden="true" /></PromoOutboundLink> : <span className={styles.missingLink}>Official link unavailable</span>}
                   </div>
                 </article>
               ))}

@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { DEFAULT_OG_IMAGE } from "./lib/site-metadata";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = "G-GT1D9QCXGY";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.creditcardpromos.ph"),
-  title: "Credit Card Promos Philippines | Latest Bank Offers",
-  description: "Browse current credit card promotions from banks in the Philippines.",
-  alternates: {
-    canonical: "/",
-  },
+  title: "CreditCardPromos.ph",
+  description: "Independent directory of current Philippine credit card promotions.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -21,11 +19,17 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
+  openGraph: {
+    siteName: "CreditCardPromos.ph",
+    locale: "en_PH",
+    type: "website",
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en-PH">
       <body>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}

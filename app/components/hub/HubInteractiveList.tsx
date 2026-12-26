@@ -4,8 +4,18 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardCheck, CreditCard, ExternalLink, Tag } from "lucide-react";
 import type { Bank, Promo, PromoCategoryTag } from "../../lib/schema";
+import { trackPromoOutboundClick } from "../../lib/analytics";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
+
+function trackHubOutboundClick(promo: Promo) {
+  trackPromoOutboundClick({
+    bank: promo.bank_name,
+    category: promo.category_tags[0] ?? "",
+    promo_title: promo.title,
+    source_page: window.location.pathname,
+  });
+}
 
 type SortMode = "featured" | "ending_soon" | "newest";
 
@@ -297,6 +307,7 @@ export default function HubInteractiveList({
                           href={promo.external_url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => trackHubOutboundClick(promo)}
                         >
                           {promo.title}
                         </a>
@@ -450,6 +461,7 @@ export default function HubInteractiveList({
                             href={promo.external_url}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => trackHubOutboundClick(promo)}
                           >
                             <span>Official {promo.bank_name} Link</span>
                             <ExternalLink size={14} aria-hidden="true" />
@@ -462,6 +474,7 @@ export default function HubInteractiveList({
                         href={promo.external_url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackHubOutboundClick(promo)}
                       >
                         <span>View Official Promo / Register</span>
                         <ExternalLink size={15} aria-hidden="true" />
