@@ -161,7 +161,6 @@ export default function HubInteractiveList({
     return sortClientPromos(filtered, sortBy);
   }, [promos, selectedCategory, selectedBank, sortBy]);
 
-  const quickSummaryPromos = filteredPromos.slice(0, 5);
   const displayedPromos = filteredPromos.slice(0, visibleCount);
   const hasMore = displayedPromos.length < filteredPromos.length;
 
@@ -274,61 +273,6 @@ export default function HubInteractiveList({
           </div>
         </div>
       </div>
-
-      {/* Above-the-Fold Quick Summary Table */}
-      {quickSummaryPromos.length > 0 && (
-        <div className={styles.summaryTableWrap}>
-          <div className={styles.summaryTableTitle}>
-            <span>Quick Summary — Top {quickSummaryPromos.length} Active Promos</span>
-            <span>Fast mobile scan</span>
-          </div>
-          <div className={styles.tableScroll}>
-            <table className={styles.summaryTable}>
-              <thead>
-                <tr>
-                  <th scope="col">Offer</th>
-                  <th scope="col">Eligible Cards</th>
-                  <th scope="col">Min. Spend</th>
-                  <th scope="col">Valid Until</th>
-                </tr>
-              </thead>
-              <tbody>
-                {quickSummaryPromos.map((promo) => (
-                  <tr key={`summary-${promo.id}`}>
-                    <td>
-                      <span className={styles.tableBankTag}>{promo.bank_name}</span>
-                      {promo.has_detail_page && promo.slug ? (
-                        <Link className={styles.tableOfferLink} href={`/promos/${promo.slug}`}>
-                          {promo.title}
-                        </Link>
-                      ) : promo.external_url ? (
-                        <a
-                          className={styles.tableOfferLink}
-                          href={promo.external_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => trackHubOutboundClick(promo)}
-                        >
-                          {promo.title}
-                        </a>
-                      ) : (
-                        <strong>{promo.title}</strong>
-                      )}
-                    </td>
-                    <td>{promo.eligible_cards.slice(0, 2).join(", ")}</td>
-                    <td>{promo.min_spend ?? "See official terms"}</td>
-                    <td>
-                      {promo.is_date_confirmed && promo.valid_until
-                        ? formatShortDate(promo.valid_until, promo.bank_name)
-                        : `Check dates`}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
 
       {/* Scannable Promo Cards with Hybrid Link Behavior + Contextual Mid-Page CTA */}
       {displayedPromos.length === 0 ? (

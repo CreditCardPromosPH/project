@@ -82,52 +82,6 @@ export default function AcquisitionOffersList({
         </div>
       )}
 
-      {/* Above-the-Fold Quick Summary Table */}
-      <div className={styles.summaryTableWrap}>
-        <div className={styles.summaryTableTitle}>
-          <span>Quick Summary — Active Offers ({filteredOffers.length})</span>
-          <span>Fast mobile scan</span>
-        </div>
-        <div className={styles.tableScroll}>
-          <table className={styles.summaryTable}>
-            <thead>
-              <tr>
-                <th scope="col">Bank &amp; Card</th>
-                <th scope="col">Offer / Reward</th>
-                <th scope="col">Spend Requirement</th>
-                <th scope="col">Valid Until</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredOffers.slice(0, 6).map((offer) => (
-                <tr key={`acq-summary-${offer.id}`}>
-                  <td>
-                    <span className={styles.tableBankTag}>{offer.bank_name}</span>
-                    {offer.flagship_slug ? (
-                      <Link className={styles.tableOfferLink} href={`/promos/${offer.flagship_slug}`}>
-                        {offer.card_name}
-                      </Link>
-                    ) : (
-                      <a
-                        className={styles.tableOfferLink}
-                        href={offer.apply_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {offer.card_name}
-                      </a>
-                    )}
-                  </td>
-                  <td>{offer.reward_summary}</td>
-                  <td>{offer.spend_requirement}</td>
-                  <td>{formatShortDate(offer.valid_until, offer.bank_name)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
       {/* Offer Cards with Official Banners */}
       <div className={styles.offerGrid}>
         {filteredOffers.map((offer) => (

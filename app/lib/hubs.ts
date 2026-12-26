@@ -11,6 +11,11 @@ export function manilaMonthYear(now = new Date()): string {
   }).format(now);
 }
 
+function yearFromMonthYear(monthYear: string): string {
+  const match = monthYear.match(/\b(\d{4})\b/);
+  return match ? match[1] : String(new Date().getFullYear());
+}
+
 const TIER1_CROSS_LINKS = [
   { label: "No Annual Fee for Life (NAFFL) Cards", href: "/no-annual-fee-for-life-credit-cards-ph" },
   { label: "Credit Card Welcome Gifts PH", href: "/credit-card-welcome-gifts-ph" },
@@ -37,7 +42,7 @@ const TIER1_HUBS: HubDefinition[] = [
     path: "/no-annual-fee-for-life-credit-cards-ph",
     kicker: "Acquisition & NAFFL hub",
     shortTitle: "No Annual Fee for Life (NAFFL) Credit Cards PH",
-    seoTitleTemplate: (my) => `No Annual Fee for Life (NAFFL) Credit Cards PH (${my}) — Active Promos`,
+    seoTitleTemplate: (my) => `NAFFL Credit Cards Philippines ${yearFromMonthYear(my)}: No Annual Fee for Life`,
     h1Template: (my) => `No Annual Fee for Life (NAFFL) Credit Cards PH (${my})`,
     description:
       "Compare current No Annual Fee for Life (NAFFL) credit card promos in the Philippines across BPI, Metrobank, RCBC, UnionBank, and BankCom. Check spend rules and official terms.",
@@ -200,7 +205,7 @@ const TIER1_HUBS: HubDefinition[] = [
     path: "/free-airport-lounge-access-credit-cards-ph",
     kicker: "Travel perks & NAIA lounge hub",
     shortTitle: "Free Airport Lounge Access Credit Cards PH",
-    seoTitleTemplate: (my) => `Free Airport Lounge Access Credit Cards PH (${my}) — NAIA & International`,
+    seoTitleTemplate: (my) => `Free Airport Lounge Access Credit Cards Philippines ${yearFromMonthYear(my)}`,
     h1Template: (my) => `Free Airport Lounge Access Credit Cards PH (${my})`,
     description:
       "Compare Philippine credit cards with complimentary NAIA (PAGSS, Marhaba) and international airport lounge access (Priority Pass, DragonPass, Mastercard Travel Pass) plus current travel promos.",

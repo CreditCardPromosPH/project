@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronRight, ExternalLink, Sparkles } from "lucide-react";
 import meta from "../../data/meta.json";
 import { BANKS, getBankById } from "../../data/banks";
-import { LOUNGE_CARD_ENTRIES } from "../../data/acquisition-offers";
 import { formatPromoDate, manilaDate } from "../../lib/bank-promos";
 import { emptyMerchantStatusNotice, hubSeoDescription, hubSeoTitle, isEmptyMerchantHub, manilaLongDate } from "../../lib/hub-seo";
 import { getAcquisitionOffers, getAllNormalizedPromos, sortPromos } from "../../lib/promos-engine";
@@ -11,6 +10,7 @@ import type { HubDefinition } from "../../lib/schema";
 import PromoOutboundLink from "../PromoOutboundLink";
 import AcquisitionOffersList from "./AcquisitionOffersList";
 import BankLogoBadge from "./BankLogoBadge";
+import HubComparisonTable from "./HubComparisonTable";
 import HubInteractiveList from "./HubInteractiveList";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
@@ -285,6 +285,14 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
           </section>
         )}
 
+        {/* Comparison table for NAFFL and Airport Lounge hubs */}
+        {(hub.id === "naffl" || hub.id === "airport-lounge") && (
+          <HubComparisonTable
+            kind={hub.id === "naffl" ? "naffl" : "lounge"}
+            promos={active}
+          />
+        )}
+
         {/* Curated Acquisition Offers (NAFFL / Welcome Gifts Tier 1 Hubs) */}
         {activeAcquisitionOffers.length > 0 && (
           <AcquisitionOffersList
@@ -294,63 +302,7 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
           />
         )}
 
-        {/* Curated Airport Lounge Eligibility Dataset (Tier 1 Lounge Hub) */}
-        {hub.showLoungeDataset && (
-          <section className={styles.section} aria-labelledby="lounge-cards-heading">
-            <div className={styles.sectionHeader}>
-              <div>
-                <h2 id="lounge-cards-heading">
-                  Philippine Credit Cards with Complimentary Airport Lounge Access
-                </h2>
-                <p className={styles.sectionSub}>
-                  Overview of major NAIA (PAGSS, Marhaba) and international lounge access programs. Confirm current annual visit limits and companion fees on each issuer&apos;s official page before traveling.
-                </p>
-              </div>
-            </div>
-            <div className={styles.summaryTableWrap}>
-              <div className={styles.tableScroll}>
-                <table className={styles.summaryTable}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Bank &amp; Eligible Cards</th>
-                      <th scope="col">Participating Lounges</th>
-                      <th scope="col">Program &amp; Allowance</th>
-                      <th scope="col">Guest &amp; Entry Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {LOUNGE_CARD_ENTRIES.map((entry) => (
-                      <tr key={entry.id}>
-                        <td>
-                          <span className={styles.tableBankTag}>{entry.bank_name}</span>
-                          <a
-                            className={styles.tableOfferLink}
-                            href={entry.official_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {entry.card_name}
-                          </a>
-                        </td>
-                        <td>{entry.lounges}</td>
-                        <td>
-                          <strong>{entry.network_program}</strong>
-                          <div>{entry.access_allowance}</div>
-                        </td>
-                        <td>
-                          <div>{entry.guest_policy}</div>
-                          <div className={styles.disclaimer}>{entry.eligibility_note}</div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* 2-5. Interactive Filter Bar, Quick Summary Table, Scannable Hybrid Cards, Acquisition CTAs */}
+        {/* 2-5. Interactive Filter Bar, Scannable Hybrid Cards, Acquisition CTAs */}
         {!emptyMerchantHub && (activeAcquisitionOffers.length === 0 || additionalPromos.length > 0) && (
           <HubInteractiveList
             promos={additionalPromos}

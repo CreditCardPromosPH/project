@@ -15,11 +15,18 @@ const LEGACY_BANK_SLUGS = [
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return LEGACY_BANK_SLUGS.map((slug) => ({
-      source: `/${slug}-credit-card-promos-philippines`,
-      destination: `/${slug}-credit-card-promos`,
-      permanent: true,
-    }));
+    return [
+      ...LEGACY_BANK_SLUGS.map((slug) => ({
+        source: `/${slug}-credit-card-promos-philippines`,
+        destination: `/${slug}-credit-card-promos`,
+        permanent: true,
+      })),
+      {
+        source: "/credit-card-promos-philippines",
+        destination: "/",
+        permanent: true,
+      },
+    ];
   },
 };
 

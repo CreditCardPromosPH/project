@@ -12,7 +12,6 @@ const INTENT_HUBS = [
   { href: "/installment-credit-card-promos-philippines", label: "0% Installment" },
   { href: "/hotel-buffet-credit-card-promos-manila", label: "Hotel Buffets" },
   { href: "/dining-credit-card-promos-philippines", label: "Dining" },
-  { href: "/credit-card-promos-philippines", label: "Promo Guide" },
 ];
 
 export function HomeHubQuickLinks() {
