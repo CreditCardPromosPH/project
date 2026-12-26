@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import CategoryPromoGuide from "../components/category-guide/CategoryPromoGuide";
 import HubPageView from "../components/hub/HubPageView";
 import { categoryGuideForSlug, categoryGuides } from "../lib/category-guide";
-import { ALL_HUBS, hubForSlug, manilaMonthYear } from "../lib/hubs";
+import { ALL_HUBS, hubForSlug, manilaMonthYear, promosForHub } from "../lib/hubs";
+import { hubSeoDescription, hubSeoTitle } from "../lib/hub-seo";
+import { manilaDate } from "../lib/bank-promos";
+import { getAllNormalizedPromos } from "../lib/promos-engine";
+import { DEFAULT_OG_IMAGE } from "../lib/site-metadata";
 
 export const dynamicParams = false;
 export const revalidate = 3600;
@@ -36,23 +40,27 @@ export async function generateMetadata({
   const hub = hubForSlug(pageSlug);
   if (hub) {
     const monthYear = manilaMonthYear();
-    const title = hub.seoTitleTemplate(monthYear);
+    const { active } = promosForHub(hub, getAllNormalizedPromos(manilaDate()));
+    const title = hubSeoTitle(hub, monthYear, active.length);
+    const description = hubSeoDescription(hub, active.length);
     return {
       title,
-      description: hub.description,
+      description,
       alternates: { canonical: hub.path },
       openGraph: {
         title,
-        description: hub.description,
+        description,
         url: `https://www.creditcardpromos.ph${hub.path}`,
         siteName: "CreditCardPromos.ph",
         locale: "en_PH",
         type: "website",
+        images: [DEFAULT_OG_IMAGE],
       },
       twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title,
-        description: hub.description,
+        description,
+        images: [DEFAULT_OG_IMAGE.url],
       },
     };
   }
@@ -70,11 +78,13 @@ export async function generateMetadata({
         siteName: "CreditCardPromos.ph",
         locale: "en_PH",
         type: "website",
+        images: [DEFAULT_OG_IMAGE],
       },
       twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title: categoryGuide.title,
         description: categoryGuide.description,
+        images: [DEFAULT_OG_IMAGE.url],
       },
     };
   }

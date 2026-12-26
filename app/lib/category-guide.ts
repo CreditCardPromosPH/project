@@ -3,6 +3,7 @@ export type CategoryGuide = {
   slug: string;
   path: string;
   label: string;
+  heading: string;
   title: string;
   description: string;
   intro: string;
@@ -10,7 +11,7 @@ export type CategoryGuide = {
   questions: Array<{ question: string; answer: string }>;
 };
 
-const definitions: Array<Omit<CategoryGuide, "slug" | "path"> & { slugBase: string }> = [
+const definitions: Array<Omit<CategoryGuide, "slug" | "path" | "heading"> & { slugBase: string; heading?: string }> = [
   {
     category: "Travel & Leisure",
     slugBase: "travel",
@@ -53,6 +54,7 @@ const definitions: Array<Omit<CategoryGuide, "slug" | "path"> & { slugBase: stri
     category: "Installments & Financing",
     slugBase: "installment",
     label: "Installments",
+    heading: "0% Installment Credit Card Promos Philippines",
     title: "Installment Credit Card Promos Philippines | Current Offers",
     description: "Compare current credit card installment promos in the Philippines for gadgets, appliances, furniture, tuition, and other planned purchases.",
     intro: "Compare current Philippine credit card installment promos for gadgets, appliances, furniture, tuition, and other larger purchases. Review the merchant, card eligibility, installment term, minimum purchase, total amount payable, and payment schedule.",
@@ -89,8 +91,9 @@ const definitions: Array<Omit<CategoryGuide, "slug" | "path"> & { slugBase: stri
   },
 ];
 
-export const categoryGuides: CategoryGuide[] = definitions.map(({ slugBase, ...guide }) => ({
+export const categoryGuides: CategoryGuide[] = definitions.map(({ slugBase, heading, ...guide }) => ({
   ...guide,
+  heading: heading ?? `${guide.label} Credit Card Promos Philippines`,
   slug: `${slugBase}-credit-card-promos-philippines`,
   path: `/${slugBase}-credit-card-promos-philippines`,
 }));

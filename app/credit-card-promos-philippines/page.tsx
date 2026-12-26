@@ -12,7 +12,9 @@ import {
 import metaJson from "../data/meta.json";
 import promoDataJson from "../data/promos.json";
 import { bankPagePath } from "../lib/bank-guide";
+import { categoryDirectoryUrl } from "../lib/bank-promos";
 import { categoryGuides as categoryPageGuides } from "../lib/category-guide";
+import { DEFAULT_OG_IMAGE } from "../lib/site-metadata";
 
 type Promo = {
   id: string;
@@ -59,6 +61,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}${pagePath}`,
     siteName: "CreditCardPromos.ph",
     type: "article",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
@@ -133,11 +136,6 @@ function formatLongDate(value: string) {
     month: "long",
     day: "numeric",
   });
-}
-
-function directoryUrl(params: Record<string, string>) {
-  const searchParams = new URLSearchParams(params);
-  return `/?${searchParams.toString()}#top`;
 }
 
 function countBy<T extends string>(items: Promo[], getValues: (promo: Promo) => T[]) {
@@ -323,7 +321,7 @@ export default function CreditCardPromosPhilippinesPage() {
 
           <div className="category-guide-grid">
             {featuredByCategory.map((guide) => (
-              <a className="category-guide-card" href={categoryPagePaths.get(guide.category) ?? directoryUrl({ category: guide.category })} key={guide.category}>
+              <a className="category-guide-card" href={categoryPagePaths.get(guide.category) ?? categoryDirectoryUrl(guide.category)} key={guide.category}>
                 <span className="guide-card-count">
                   {(categoryCounts.find(([category]) => category === guide.category)?.[1] ?? 0).toLocaleString()} offers
                 </span>

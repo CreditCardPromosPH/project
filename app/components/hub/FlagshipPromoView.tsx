@@ -6,6 +6,7 @@ import { formatPromoDate, manilaDate } from "../../lib/bank-promos";
 import { getAllNormalizedPromos, sortPromos } from "../../lib/promos-engine";
 import type { Promo } from "../../lib/schema";
 import BankLogoBadge from "./BankLogoBadge";
+import PromoOutboundLink from "../PromoOutboundLink";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
 
@@ -154,15 +155,18 @@ export default function FlagshipPromoView({ promo }: { promo: Promo }) {
                               <ArrowRight size={15} aria-hidden="true" />
                             </Link>
                           ) : (
-                            <a
+                            <PromoOutboundLink
                               className={styles.primaryAction}
                               href={alt.external_url}
                               target="_blank"
                               rel="noopener noreferrer"
+                              bank={alt.bank_name}
+                              category={alt.category_tags[0] ?? ""}
+                              promoTitle={alt.title}
                             >
                               <span>View Official Promo</span>
                               <ExternalLink size={15} aria-hidden="true" />
-                            </a>
+                            </PromoOutboundLink>
                           )}
                         </div>
                       </div>
@@ -239,15 +243,18 @@ export default function FlagshipPromoView({ promo }: { promo: Promo }) {
 
           <div className={styles.heroActions}>
             {!isExpired && promo.external_url && (
-              <a
+              <PromoOutboundLink
                 className={styles.heroPrimaryBtn}
                 href={promo.external_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                bank={promo.bank_name}
+                category={promo.category_tags[0] ?? ""}
+                promoTitle={promo.title}
               >
                 View Official {promo.bank_name} Promo &amp; Register{" "}
                 <ExternalLink size={16} aria-hidden="true" />
-              </a>
+              </PromoOutboundLink>
             )}
             {bank && (
               <Link className={styles.heroSecondaryBtn} href={bank.hub_path}>

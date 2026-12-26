@@ -1,15 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronRight, ExternalLink, Sparkles } from "lucide-react";
 import meta from "../../data/meta.json";
 import { BANKS, getBankById } from "../../data/banks";
 import { LOUNGE_CARD_ENTRIES } from "../../data/acquisition-offers";
-import { formatPromoDate, manilaDate, bankDirectoryUrl } from "../../lib/bank-promos";
-import { getAcquisitionOffers, getAllNormalizedPromos } from "../../lib/promos-engine";
+import { formatPromoDate, manilaDate } from "../../lib/bank-promos";
+import { emptyMerchantStatusNotice, hubSeoDescription, hubSeoTitle, isEmptyMerchantHub, manilaLongDate } from "../../lib/hub-seo";
+import { getAcquisitionOffers, getAllNormalizedPromos, sortPromos } from "../../lib/promos-engine";
 import { manilaMonthYear, promosForHub } from "../../lib/hubs";
 import type { HubDefinition } from "../../lib/schema";
+import PromoOutboundLink from "../PromoOutboundLink";
 import AcquisitionOffersList from "./AcquisitionOffersList";
 import BankLogoBadge from "./BankLogoBadge";
 import HubInteractiveList from "./HubInteractiveList";
+import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
 
 const SITE_URL = "https://www.creditcardpromos.ph";
@@ -32,8 +35,21 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
 
   const bankColors = Object.fromEntries(BANKS.map((b) => [b.id, b.brand_color]));
   const pageUrl = `${SITE_URL}${hub.path}`;
-  const seoTitle = hub.seoTitleTemplate(monthYear);
+  const seoTitle = hubSeoTitle(hub, monthYear, active.length);
+  const seoDescription = hubSeoDescription(hub, active.length);
   const h1 = hub.h1Template(monthYear);
+  const emptyMerchantHub = isEmptyMerchantHub(hub, active.length);
+  const diningAlternatives = emptyMerchantHub
+    ? sortPromos(
+        allPromos.filter(
+          (promo) =>
+            promo.status !== "expired" &&
+            promo.category_tags.includes("50-off-dining") &&
+            !promo.merchant_ids.includes(hub.merchantId!),
+        ),
+        "featured",
+      ).slice(0, 5)
+    : [];
 
   const ctaConfig = bank
     ? {
@@ -73,22 +89,26 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
       "@id": `${pageUrl}#webpage`,
       name: seoTitle,
       headline: h1,
-      description: hub.description,
+      description: seoDescription,
       url: pageUrl,
       inLanguage: "en-PH",
       dateModified: meta.checkedAt,
       isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "CreditCardPromos.ph", url: SITE_URL },
-      mainEntity: { "@id": `${pageUrl}#promo-list` },
+      ...(itemListEntries.length
+        ? { mainEntity: { "@id": `${pageUrl}#promo-list` } }
+        : {}),
       publisher: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "CreditCardPromos.ph", url: SITE_URL },
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      "@id": `${pageUrl}#promo-list`,
-      name: h1,
-      numberOfItems: itemListEntries.length,
-      itemListElement: itemListEntries,
-    },
+    ...(itemListEntries.length
+      ? [{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          "@id": `${pageUrl}#promo-list`,
+          name: h1,
+          numberOfItems: itemListEntries.length,
+          itemListElement: itemListEntries,
+        }]
+      : []),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -169,13 +189,101 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
               <Sparkles size={15} aria-hidden="true" />
               {activeHeadlineCount.toLocaleString()} Active {activeHeadlineCount === 1 ? "Promo" : "Promos"}
             </span>
-            {bank && (
-              <Link className={styles.directoryLink} href={bankDirectoryUrl(bank.name)}>
-                Open full {bank.name} directory <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            )}
           </div>
         </section>
+
+        {emptyMerchantHub && (
+          <section className={styles.section} aria-labelledby="merchant-status-heading">
+            <div className={styles.statusNotice}>
+              <h2 id="merchant-status-heading">{emptyMerchantStatusNotice(hub, manilaLongDate())}</h2>
+              <p>
+                This recurring merchant hub stays available while bank campaigns refresh. The offers below are current 50% off dining alternatives, not {hub.shortTitle.replace(/ Credit Card Promos$/, "")} listings.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {emptyMerchantHub && diningAlternatives.length > 0 && (
+          <section className={styles.section} aria-labelledby="dining-alternatives-heading">
+            <div className={styles.sectionHeader}>
+              <div>
+                <h2 id="dining-alternatives-heading">Active 50% off dining alternatives</h2>
+                <p className={styles.sectionSub}>
+                  These are current dining offers from other merchants, shown so you still have usable options today.
+                </p>
+              </div>
+              <Link href="/50-off-dining-credit-card-promos">See all 50% off dining promos</Link>
+            </div>
+            <div className={styles.promoGrid}>
+              {diningAlternatives.map((promo) => (
+                <article className={styles.promoCard} key={`alt-${promo.id}`}>
+                  <div className={styles.promoMedia}>
+                    <PromoImage
+                      src={promo.image_url}
+                      alt={`${promo.bank_name} credit card promo: ${promo.title}`}
+                      bank={promo.bank_name}
+                    />
+                  </div>
+                  <div className={styles.cardHeaderBand}>
+                    <span className={styles.bankPill}>{promo.bank_name}</span>
+                    {promo.discount_headline && (
+                      <span className={styles.discountBadge}>{promo.discount_headline}</span>
+                    )}
+                  </div>
+                  <div className={styles.cardBody}>
+                    <h3 className={styles.cardTitle}>{promo.title}</h3>
+                    <p className={styles.disclaimer}>{promo.mechanics_summary[0]}</p>
+                    <div className={styles.cardActions}>
+                      {promo.has_detail_page && promo.slug ? (
+                        <Link className={styles.primaryAction} href={`/promos/${promo.slug}`}>
+                          <span>Full Mechanics</span>
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                      ) : promo.external_url ? (
+                        <PromoOutboundLink
+                          className={styles.primaryAction}
+                          href={promo.external_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          bank={promo.bank_name}
+                          category="50-off-dining"
+                          promoTitle={promo.title}
+                        >
+                          <span>View Official Promo</span>
+                          <ExternalLink size={15} aria-hidden="true" />
+                        </PromoOutboundLink>
+                      ) : (
+                        <span className={styles.disclaimer}>Official bank link unavailable</span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {emptyMerchantHub && expired.length > 0 && (
+          <section className={styles.section} aria-label="Recently ended promos">
+            <div className={styles.sectionHeader}>
+              <h2>Recently ended {hub.shortTitle}</h2>
+              <p className={styles.sectionSub}>These offers have ended and are shown for reference only.</p>
+            </div>
+            <div className={styles.expiredList}>
+              {expired.slice(0, 12).map((promo) => (
+                <article className={`${styles.expiredCard} ${styles.expiredCardStrong}`} key={`expired-${promo.id}`}>
+                  <span className={styles.endedBadge}>
+                    Ended {promo.valid_until ? formatPromoDate(promo.valid_until, promo.bank_name) : ""}
+                  </span>
+                  <h3>
+                    {promo.bank_name}: {promo.title}
+                  </h3>
+                  <p>{promo.mechanics_summary[0]}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Curated Acquisition Offers (NAFFL / Welcome Gifts Tier 1 Hubs) */}
         {activeAcquisitionOffers.length > 0 && (
@@ -243,7 +351,7 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
         )}
 
         {/* 2-5. Interactive Filter Bar, Quick Summary Table, Scannable Hybrid Cards, Acquisition CTAs */}
-        {(activeAcquisitionOffers.length === 0 || additionalPromos.length > 0) && (
+        {!emptyMerchantHub && (activeAcquisitionOffers.length === 0 || additionalPromos.length > 0) && (
           <HubInteractiveList
             promos={additionalPromos}
             bankColors={bankColors}
@@ -287,7 +395,7 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
         </section>
 
         {/* Recently Ended Promos Accordion (Collapsed by Default) */}
-        {expired.length > 0 && (
+        {!emptyMerchantHub && expired.length > 0 && (
           <section className={styles.section} aria-label="Recently ended promos">
             <details className={styles.expiredAccordion}>
               <summary>
