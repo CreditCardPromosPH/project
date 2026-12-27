@@ -13,6 +13,7 @@ import {
   formatCompactCardTypes,
 } from "../app/lib/promo-highlights.ts";
 import { ALL_HUBS, hubForSlug, promosForHub } from "../app/lib/hubs.ts";
+import { buildDining50ComparisonRows } from "../app/lib/dining-comparison.ts";
 import { FLAGSHIP_PROMOS } from "../app/data/flagship-promos.ts";
 
 const today = "2026-09-22";
@@ -196,4 +197,24 @@ test("exported promos fix misclassified categories and expose cardTypes to clien
   const smithGrill = clientPromos.find((p) => p.promo.includes("Smith & Wollensky Grill"));
   assert.ok(smithGrill?.categories.includes("Dining"));
   assert.ok(!smithGrill?.categories.includes("Installments & Financing"));
+});
+
+test("50% off dining comparison table selects bank-diverse, real-term rows without placeholders", () => {
+  const all = getAllNormalizedPromos("2026-12-27");
+  const hub = hubForSlug("50-off-dining-credit-card-promos");
+  assert.ok(hub);
+  const { active } = promosForHub(hub, all);
+  const rows = buildDining50ComparisonRows(active, 8);
+
+  assert.equal(rows.length, 8);
+  const distinctBanks = new Set(rows.map((r) => r.bankName));
+  assert.ok(distinctBanks.size >= 6, `expected >= 6 distinct banks, got ${distinctBanks.size}`);
+  for (const row of rows) {
+    assert.ok(row.offerTitle.length > 0);
+    assert.doesNotMatch(row.eligibleCards, /check official|check offer page|see official terms/i);
+    assert.doesNotMatch(row.keyTerms, /see official terms/i);
+    assert.doesNotMatch(row.deadline, /check official dates/i);
+    assert.ok(row.internalHref || row.externalUrl);
+  }
+  assert.ok(rows.some((r) => r.internalHref === "/promos/bpi-spectrum-fairmont-makati-50-off"));
 });

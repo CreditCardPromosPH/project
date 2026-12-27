@@ -1,13 +1,15 @@
-import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { LOUNGE_CARD_ENTRIES } from "../../data/acquisition-offers";
 import { LOUNGE_TERMS, NAFFL_TERMS, SEE_BANK_TERMS } from "../../data/comparison-terms";
 import { formatPromoDate } from "../../lib/bank-promos";
+import { buildDining50ComparisonRows } from "../../lib/dining-comparison";
 import type { Promo } from "../../lib/schema";
 import PromoOutboundLink from "../PromoOutboundLink";
 import styles from "./hub.module.css";
 
 type HubComparisonTableProps = {
-  kind: "naffl" | "lounge";
+  kind: "naffl" | "lounge" | "dining-50";
   promos: Promo[];
 };
 
@@ -18,6 +20,7 @@ type ComparisonRow = {
   col2: string;
   col3: string;
   deadline: string;
+  internalHref?: string | null;
   url: string;
   trackTitle: string;
 };
@@ -30,20 +33,33 @@ function stripLeadingBankName(title: string, bankName: string): string {
 
 export default function HubComparisonTable({ kind, promos }: HubComparisonTableProps) {
   const isNaffl = kind === "naffl";
-  const headingId = isNaffl ? "compare-naffl-heading" : "compare-lounge-heading";
+  const isDining50 = kind === "dining-50";
+  const headingId = isNaffl
+    ? "compare-naffl-heading"
+    : isDining50
+      ? "compare-dining-50-heading"
+      : "compare-lounge-heading";
   const heading = isNaffl
     ? "Compare active NAFFL promos"
-    : "Compare free airport lounge credit cards & promos";
+    : isDining50
+      ? "Quick summary: top active 50% off dining promos"
+      : "Compare free airport lounge credit cards & promos";
   const subtitle = isNaffl
     ? "Built from the active promos listed below. Terms checked against official bank pages; confirm details with the bank before applying."
-    : "Active bank lounge promos plus major Philippine credit cards with complimentary NAIA and international lounge access. Confirm current visit limits and guest fees with the bank before flying.";
+    : isDining50
+      ? "Snapshot of current 50% off restaurant and hotel buffet promos across major Philippine banks. Filter the full list below by bank and confirm reservation or blackout-date rules before dining."
+      : "Active bank lounge promos plus major Philippine credit cards with complimentary NAIA and international lounge access. Confirm current visit limits and guest fees with the bank before flying.";
   const caption = isNaffl
     ? "Comparison of active No Annual Fee for Life credit card promos in the Philippines"
-    : "Comparison of free airport lounge credit cards and active lounge promos in the Philippines";
-  const category = isNaffl ? "naffl" : "airport-lounge";
-  const col2Label = isNaffl ? "Minimum spend" : "Lounges";
-  const col3Label = isNaffl ? "Who's eligible" : "Visits & guest rules";
-  const col4Label = isNaffl ? "Deadline" : "Status / deadline";
+    : isDining50
+      ? "Quick summary comparison of active 50% off credit card dining and hotel buffet promos in the Philippines"
+      : "Comparison of free airport lounge credit cards and active lounge promos in the Philippines";
+  const category = isNaffl ? "naffl" : isDining50 ? "50-off-dining" : "airport-lounge";
+  const col1Label = isDining50 ? "Bank & offer" : "Bank & card";
+  const col2Label = isNaffl ? "Minimum spend" : isDining50 ? "Eligible cards" : "Lounges";
+  const col3Label = isNaffl ? "Who's eligible" : isDining50 ? "Min. spend & key terms" : "Visits & guest rules";
+  const col4Label = isNaffl ? "Deadline" : isDining50 ? "Valid until" : "Status / deadline";
+  const col5Label = isDining50 ? "Details" : "Official link";
 
   let rows: ComparisonRow[];
 
@@ -61,6 +77,18 @@ export default function HubComparisonTable({ kind, promos }: HubComparisonTableP
         trackTitle: promo.title,
       };
     });
+  } else if (isDining50) {
+    rows = buildDining50ComparisonRows(promos, 8).map((row) => ({
+      id: row.id,
+      bankName: row.bankName,
+      cards: row.offerTitle,
+      col2: row.eligibleCards,
+      col3: row.keyTerms,
+      deadline: row.deadline,
+      internalHref: row.internalHref,
+      url: row.externalUrl,
+      trackTitle: row.trackTitle,
+    }));
   } else {
     const supersededIds = new Set<string>();
     const promoRows: ComparisonRow[] = [];
@@ -125,15 +153,15 @@ export default function HubComparisonTable({ kind, promos }: HubComparisonTableP
             <caption className={styles.srOnly}>{caption}</caption>
             <thead>
               <tr>
-                <th scope="col">Bank &amp; card</th>
+                <th scope="col">{col1Label}</th>
                 <th scope="col">{col2Label}</th>
                 <th scope="col">{col3Label}</th>
                 <th scope="col">{col4Label}</th>
-                <th scope="col">Official link</th>
+                <th scope="col">{col5Label}</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ id, bankName, cards, col2, col3, deadline, url, trackTitle }) => (
+              {rows.map(({ id, bankName, cards, col2, col3, deadline, internalHref, url, trackTitle }) => (
                 <tr key={id}>
                   <td>
                     <span className={styles.tableBankTag}>{bankName}</span>
@@ -143,7 +171,12 @@ export default function HubComparisonTable({ kind, promos }: HubComparisonTableP
                   <td>{col3}</td>
                   <td className={styles.comparisonDeadlineCell}>{deadline}</td>
                   <td className={styles.comparisonLinkCell}>
-                    {url ? (
+                    {internalHref ? (
+                      <Link className={styles.comparisonLink} href={internalHref}>
+                        <span>Full mechanics</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                    ) : url ? (
                       <PromoOutboundLink
                         className={styles.comparisonLink}
                         href={url}
@@ -167,10 +200,10 @@ export default function HubComparisonTable({ kind, promos }: HubComparisonTableP
 
       {/* Mobile stacked cards (<= 720px) */}
       <div className={styles.comparisonMobile}>
-        {rows.map(({ id, bankName, cards, col2, col3, deadline, url, trackTitle }) => (
+        {rows.map(({ id, bankName, cards, col2, col3, deadline, internalHref, url, trackTitle }) => (
           <article className={styles.comparisonCard} key={`card-${id}`}>
             <div className={styles.comparisonCardHeader}>
-              <span className={styles.comparisonCardFieldLabel}>Bank &amp; card</span>
+              <span className={styles.comparisonCardFieldLabel}>{col1Label}</span>
               <div className={styles.comparisonCardBankRow}>
                 <span className={styles.tableBankTag}>{bankName}</span>
                 <span className={styles.comparisonCardTitle}>{cards}</span>
@@ -189,22 +222,29 @@ export default function HubComparisonTable({ kind, promos }: HubComparisonTableP
                 <dt>{col4Label}</dt>
                 <dd>{deadline}</dd>
               </div>
-              {url && (
+              {(internalHref || url) && (
                 <div className={styles.comparisonCardRow}>
-                  <dt>Official link</dt>
+                  <dt>{col5Label}</dt>
                   <dd>
-                    <PromoOutboundLink
-                      className={styles.comparisonLink}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      bank={bankName}
-                      category={category}
-                      promoTitle={trackTitle}
-                    >
-                      <span>Official terms</span>
-                      <ExternalLink size={14} aria-hidden="true" />
-                    </PromoOutboundLink>
+                    {internalHref ? (
+                      <Link className={styles.comparisonLink} href={internalHref}>
+                        <span>Full mechanics</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <PromoOutboundLink
+                        className={styles.comparisonLink}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        bank={bankName}
+                        category={category}
+                        promoTitle={trackTitle}
+                      >
+                        <span>Official terms</span>
+                        <ExternalLink size={14} aria-hidden="true" />
+                      </PromoOutboundLink>
+                    )}
                   </dd>
                 </div>
               )}

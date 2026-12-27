@@ -320,10 +320,16 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
           </section>
         )}
 
-        {/* Comparison table for NAFFL and Airport Lounge hubs */}
-        {(hub.id === "naffl" || hub.id === "airport-lounge") && (
+        {/* Comparison table for NAFFL, Airport Lounge, and 50% Off Dining hubs */}
+        {(hub.id === "naffl" || hub.id === "airport-lounge" || hub.id === "50-off-dining") && (
           <HubComparisonTable
-            kind={hub.id === "naffl" ? "naffl" : "lounge"}
+            kind={
+              hub.id === "naffl"
+                ? "naffl"
+                : hub.id === "50-off-dining"
+                  ? "dining-50"
+                  : "lounge"
+            }
             promos={active}
           />
         )}
