@@ -10,6 +10,7 @@ import type { HubDefinition } from "../../lib/schema";
 import PromoOutboundLink from "../PromoOutboundLink";
 import AcquisitionOffersList from "./AcquisitionOffersList";
 import BankLogoBadge from "./BankLogoBadge";
+import DiningTopCardsStrip from "./DiningTopCardsStrip";
 import HubComparisonTable from "./HubComparisonTable";
 import HubInteractiveList from "./HubInteractiveList";
 import PromoImage from "../bank-guide/PromoImage";
@@ -318,6 +319,11 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
               ))}
             </div>
           </section>
+        )}
+
+        {/* Top Banks for 50% Off Dining spotlight (pre-wired for affiliate links) */}
+        {(hub.id === "50-off-dining" || hub.id === "merchant-hotel-buffets" || hub.id === "merchant-bistro-group") && (
+          <DiningTopCardsStrip allPromos={allPromos} today={today} />
         )}
 
         {/* Comparison table for NAFFL, Airport Lounge, and 50% Off Dining hubs */}

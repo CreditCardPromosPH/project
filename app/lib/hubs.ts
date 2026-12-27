@@ -22,6 +22,8 @@ const TIER1_CROSS_LINKS = [
   { label: "50% Off Dining Credit Card Promos", href: "/50-off-dining-credit-card-promos" },
   { label: "Credit Card Cashback Promos PH", href: "/credit-card-cashback-promos-ph" },
   { label: "Free Airport Lounge Access Cards", href: "/free-airport-lounge-access-credit-cards-ph" },
+  { label: "Grocery & Supermarket Promos PH", href: "/grocery-supermarket-credit-card-promos-ph" },
+  { label: "Gas & Fuel Credit Card Promos PH", href: "/gas-station-credit-card-promos-ph" },
 ];
 
 const MAJOR_BANK_LINKS = BANKS.filter((b) => b.is_major_tier2).map((b) => ({
@@ -36,9 +38,13 @@ const TIER3_MERCHANT_LINKS = MERCHANTS.map((m) => ({
 
 const BANK_DINING_IDS = ["bpi", "bdo", "metrobank", "rcbc", "eastwest", "unionbank"] as const;
 const BANK_NAFFL_IDS = ["bpi", "metrobank", "rcbc", "unionbank", "bdo"] as const;
+const BANK_TRAVEL_IDS = ["bpi", "bdo", "metrobank", "rcbc", "eastwest", "unionbank", "security-bank"] as const;
+const BANK_INSTALLMENT_IDS = ["bpi", "bdo", "metrobank", "rcbc", "eastwest", "security-bank"] as const;
 
 const BANK_DINING_SET = new Set<string>(BANK_DINING_IDS);
 const BANK_NAFFL_SET = new Set<string>(BANK_NAFFL_IDS);
+const BANK_TRAVEL_SET = new Set<string>(BANK_TRAVEL_IDS);
+const BANK_INSTALLMENT_SET = new Set<string>(BANK_INSTALLMENT_IDS);
 
 function bankDiningPath(bank: Bank) {
   return `/${bank.slug}-dining-credit-card-promos`;
@@ -48,13 +54,25 @@ function bankNafflPath(bank: Bank) {
   return `/${bank.slug}-naffl-credit-card-promo`;
 }
 
+function bankTravelPath(bank: Bank) {
+  return `/${bank.slug}-travel-credit-card-promos`;
+}
+
+function bankInstallmentPath(bank: Bank) {
+  return `/${bank.slug}-installment-credit-card-promos`;
+}
+
 function bankSubNavFor(bank: Bank) {
   const hasDining = BANK_DINING_SET.has(bank.id);
+  const hasTravel = BANK_TRAVEL_SET.has(bank.id);
+  const hasInstallment = BANK_INSTALLMENT_SET.has(bank.id);
   const hasNaffl = BANK_NAFFL_SET.has(bank.id);
-  if (!hasDining && !hasNaffl) return undefined;
+  if (!hasDining && !hasTravel && !hasInstallment && !hasNaffl) return undefined;
   return [
     { label: `All ${bank.short_name} Promos`, href: bank.hub_path },
     ...(hasDining ? [{ label: `${bank.short_name} Dining`, href: bankDiningPath(bank) }] : []),
+    ...(hasTravel ? [{ label: `${bank.short_name} Travel`, href: bankTravelPath(bank) }] : []),
+    ...(hasInstallment ? [{ label: `${bank.short_name} 0% Installment`, href: bankInstallmentPath(bank) }] : []),
     ...(hasNaffl ? [{ label: `${bank.short_name} NAFFL`, href: bankNafflPath(bank) }] : []),
   ];
 }
@@ -68,6 +86,29 @@ const BANK_NAFFL_LINKS = BANKS.filter((b) => BANK_NAFFL_SET.has(b.id)).map((b) =
   label: `${b.short_name} NAFFL Promo`,
   href: bankNafflPath(b),
 }));
+
+const BANK_TRAVEL_LINKS = BANKS.filter((b) => BANK_TRAVEL_SET.has(b.id)).map((b) => ({
+  label: `${b.short_name} Travel Promos`,
+  href: bankTravelPath(b),
+}));
+
+const BANK_INSTALLMENT_LINKS = BANKS.filter((b) => BANK_INSTALLMENT_SET.has(b.id)).map((b) => ({
+  label: `${b.short_name} 0% Installment Promos`,
+  href: bankInstallmentPath(b),
+}));
+
+function isGroceryPromo(promo: Promo): boolean {
+  const text = `${promo.title} ${promo.mechanics_summary.join(" ")}`.toLowerCase();
+  return /\b(grocery|groceries|supermarket|supermarkets|s&r|landers|waltermart|puregold|hypermarket|shopwise|allday|marketplace)\b/.test(
+    text,
+  );
+}
+
+function isFuelPromo(promo: Promo): boolean {
+  if (promo.category_tags.includes("fuel")) return true;
+  const text = `${promo.title} ${promo.mechanics_summary.join(" ")}`.toLowerCase();
+  return /\b(fuel|gasoline|petron|shell|caltex|seaoil|unioil|aramco|gas station)\b/.test(text);
+}
 
 const TIER1_HUBS: HubDefinition[] = [
   {
@@ -276,7 +317,85 @@ const TIER1_HUBS: HubDefinition[] = [
     crossLinks: [
       { label: "Cebu Pacific & PAL Credit Card Promos", href: "/cebu-pacific-pal-credit-card-promos" },
       { label: "Travel Credit Card Promos Philippines", href: "/travel-credit-card-promos-philippines" },
+      ...BANK_TRAVEL_LINKS.slice(0, 4),
       ...TIER1_CROSS_LINKS.filter((l) => l.href !== "/free-airport-lounge-access-credit-cards-ph"),
+      ...MAJOR_BANK_LINKS,
+    ],
+  },
+  {
+    id: "grocery-supermarket",
+    tier: "tier1",
+    slug: "grocery-supermarket-credit-card-promos-ph",
+    path: "/grocery-supermarket-credit-card-promos-ph",
+    kicker: "Everyday essentials hub",
+    shortTitle: "Grocery & Supermarket Credit Card Promos PH",
+    seoTitleTemplate: (my) => `Grocery & Supermarket Credit Card Promos PH (${my}) — Cashback & Discounts`,
+    h1Template: (my) => `Grocery & Supermarket Credit Card Promos PH (${my})`,
+    description:
+      "Find active Philippine credit card grocery and supermarket promos at S&R, Landers, WalterMart, SM Supermarket, and Robinsons—cashback, discounts, and free memberships.",
+    intro:
+      "Save on weekly groceries and warehouse club runs across Philippine banks. Compare active supermarket cashback, Landers membership promos, and online grocery discounts before you check out.",
+    showBankFilter: true,
+    showCategoryFilter: false,
+    faqs: [
+      {
+        question: "Which Philippine credit cards have active grocery and supermarket promos?",
+        answer:
+          "Metrobank, BDO, BPI, EastWest, and RCBC regularly run supermarket cashback, online grocery voucher codes (like WalterMart.com), and Landers or S&R membership perks. Check the active listings above by bank.",
+      },
+      {
+        question: "Do supermarket cashback promos require registration?",
+        answer:
+          "Many bank-wide grocery cashback promos (such as Metrobank's Fill Up and Save Up or BDO Pay Scan-to-Pay rebates) require registering or paying through a specific app channel before transactions count.",
+      },
+      {
+        question: "Do online grocery orders qualify for supermarket credit card promos?",
+        answer:
+          "Some promos apply exclusively to online platforms like WalterMart.com or GrabMart, while in-store supermarket cashback promos may require physical POS or QR payment at participating branches.",
+      },
+    ],
+    crossLinks: [
+      { label: "Gas & Fuel Credit Card Promos PH", href: "/gas-station-credit-card-promos-ph" },
+      { label: "Grab & foodpanda Credit Card Promos", href: "/grab-foodpanda-credit-card-promos" },
+      ...TIER1_CROSS_LINKS.filter((l) => l.href !== "/grocery-supermarket-credit-card-promos-ph"),
+      ...MAJOR_BANK_LINKS,
+    ],
+  },
+  {
+    id: "gas-fuel",
+    tier: "tier1",
+    slug: "gas-station-credit-card-promos-ph",
+    path: "/gas-station-credit-card-promos-ph",
+    kicker: "Gas & fuel savings hub",
+    shortTitle: "Gas & Fuel Credit Card Promos PH",
+    seoTitleTemplate: (my) => `Gas & Fuel Credit Card Promos PH (${my}) — Shell, Petron, Unioil & More`,
+    h1Template: (my) => `Gas & Fuel Credit Card Promos PH (${my})`,
+    description:
+      "Compare active Philippine credit card gas and fuel promos at Shell, Petron, Unioil, and Aramco—per-liter fuel discounts, cashback, and bonus points across PH banks.",
+    intro:
+      "Track active Philippine credit card fuel discounts and gas station rebates across Shell, Petron, Unioil, and Aramco. Check per-liter savings, eligible cards, and participating stations before you gas up.",
+    showBankFilter: true,
+    showCategoryFilter: false,
+    faqs: [
+      {
+        question: "Which Philippine credit cards give the biggest fuel discounts per liter?",
+        answer:
+          "Co-branded fuel cards (such as the UnionBank Shell Power Card and Petron BPI Card) and bank partnerships with Unioil or Aramco offer recurring per-liter discounts or rebates. Compare the active promos listed above.",
+      },
+      {
+        question: "Do gas station credit card promos work at all branches nationwide?",
+        answer:
+          "Usually only at participating stations with eligible payment terminals. Some per-liter discounts also exclude diesel or cap the maximum liters per transaction or per month.",
+      },
+      {
+        question: "Can I stack credit card fuel discounts with station loyalty apps?",
+        answer:
+          "Policies vary by fuel brand. Some stations let you earn loyalty points alongside card rebates, while instant pump-price discounts often cannot be combined with other promo codes or fleet cards.",
+      },
+    ],
+    crossLinks: [
+      { label: "Grocery & Supermarket Promos PH", href: "/grocery-supermarket-credit-card-promos-ph" },
+      ...TIER1_CROSS_LINKS.filter((l) => l.href !== "/gas-station-credit-card-promos-ph"),
       ...MAJOR_BANK_LINKS,
     ],
   },
@@ -319,6 +438,12 @@ function buildBankHub(bank: Bank): HubDefinition {
     crossLinks: [
       ...(BANK_DINING_SET.has(bank.id)
         ? [{ label: `${bank.short_name} Dining Promos`, href: bankDiningPath(bank) }]
+        : []),
+      ...(BANK_TRAVEL_SET.has(bank.id)
+        ? [{ label: `${bank.short_name} Travel Promos`, href: bankTravelPath(bank) }]
+        : []),
+      ...(BANK_INSTALLMENT_SET.has(bank.id)
+        ? [{ label: `${bank.short_name} 0% Installment`, href: bankInstallmentPath(bank) }]
         : []),
       ...(BANK_NAFFL_SET.has(bank.id)
         ? [{ label: `${bank.short_name} NAFFL Promo`, href: bankNafflPath(bank) }]
@@ -611,10 +736,102 @@ function buildBankNafflHub(bank: Bank): HubDefinition {
   };
 }
 
+function buildBankTravelHub(bank: Bank): HubDefinition {
+  const path = bankTravelPath(bank);
+  return {
+    id: `bank-${bank.id}-travel`,
+    tier: "tier2",
+    slug: path.slice(1),
+    path,
+    kicker: `${bank.name} travel promo hub`,
+    shortTitle: `${bank.name} Travel Credit Card Promos`,
+    seoTitleTemplate: (my) => `${bank.name} Travel Credit Card Promos (${my}) — Hotels, Flights & Resorts`,
+    h1Template: (my) => `${bank.name} Travel Credit Card Promos (${my})`,
+    description: `Browse active ${bank.name} travel credit card promos in the Philippines—hotel stays, resort discounts, flights, travel fairs, and Agoda/Trip.com/Klook offers.`,
+    intro: `Compare active ${bank.name} hotel, resort, airline, and overseas travel credit card promos in one place. Check booking deadlines, travel periods, and eligible ${bank.name} cards before booking your trip.`,
+    bankId: bank.id,
+    bankCategoryTag: "travel",
+    showBankFilter: false,
+    showCategoryFilter: false,
+    subNavLinks: bankSubNavFor(bank),
+    faqs: [
+      {
+        question: `What travel promos can I get with a ${bank.name} credit card?`,
+        answer: `${bank.name} runs recurring discounts on local resorts, Metro Manila and provincial hotels, airline seat sales, travel booking apps (like Agoda, Klook, and Trip.com), and overseas spend rebates. Check the active offers listed above.`,
+      },
+      {
+        question: `Do ${bank.name} hotel and flight promos require a promo code or special link?`,
+        answer: `Many online travel agency deals (Agoda, Klook, Trip.com) only trigger when you book through ${bank.name}'s dedicated partner link or enter a promo code at checkout. Direct hotel stays typically require booking directly with the resort and mentioning the ${bank.name} promo.`,
+      },
+      {
+        question: `Are booking dates and stay dates the same on ${bank.name} travel promos?`,
+        answer: `Not always. Most hotel and airline promos list a separate booking deadline and stay/travel window, often with holiday blackout dates. Check both periods on the official ${bank.name} offer page.`,
+      },
+    ],
+    crossLinks: [
+      { label: `All ${bank.short_name} Credit Card Promos`, href: bank.hub_path },
+      ...(BANK_DINING_SET.has(bank.id)
+        ? [{ label: `${bank.short_name} Dining Promos`, href: bankDiningPath(bank) }]
+        : []),
+      { label: "Free Airport Lounge Access Cards", href: "/free-airport-lounge-access-credit-cards-ph" },
+      { label: "Cebu Pacific & PAL Promos", href: "/cebu-pacific-pal-credit-card-promos" },
+      { label: "All Travel Promos PH", href: "/travel-credit-card-promos-philippines" },
+      ...BANK_TRAVEL_LINKS.filter((l) => l.href !== path),
+    ],
+  };
+}
+
+function buildBankInstallmentHub(bank: Bank): HubDefinition {
+  const path = bankInstallmentPath(bank);
+  return {
+    id: `bank-${bank.id}-installment`,
+    tier: "tier2",
+    slug: path.slice(1),
+    path,
+    kicker: `${bank.name} 0% installment hub`,
+    shortTitle: `${bank.name} 0% Installment Promos`,
+    seoTitleTemplate: (my) => `${bank.name} 0% Installment Credit Card Promos (${my}) — Gadgets & Appliances`,
+    h1Template: (my) => `${bank.name} 0% Installment Promos (${my})`,
+    description: `Browse active ${bank.name} 0% installment and Buy Now Pay Later credit card promos in the Philippines for Apple/gadgets, appliances, furniture, and tuition.`,
+    intro: `Compare current ${bank.name} 0% installment and Buy Now Pay Later (BNPL) offers across electronics, appliances, home stores, and services. Check available installment terms (up to 12, 24, or 36 months) and minimum spend before swiping.`,
+    bankId: bank.id,
+    bankCategoryTag: "installment",
+    showBankFilter: false,
+    showCategoryFilter: false,
+    subNavLinks: bankSubNavFor(bank),
+    faqs: [
+      {
+        question: `How many months can I split a 0% installment purchase with ${bank.name}?`,
+        answer: `Participating ${bank.name} merchant partners commonly offer 3, 6, 12, and 24 months at 0% interest—and up to 36 months on select gadgets, appliances, or furniture depending on the store and minimum spend.`,
+      },
+      {
+        question: `Does a ${bank.name} 0% installment purchase use up my full credit limit?`,
+        answer: `In most cases, yes—the full principal purchase amount is deducted from your available credit limit right away and restored gradually as you pay each monthly amortization (unless ${bank.name} grants a separate bonus installment limit on your card).`,
+      },
+      {
+        question: `How does Buy Now Pay Later (BNPL) work with ${bank.name}?`,
+        answer: `Buy Now Pay Later defers your first monthly installment billing by 1 to 3 billing cycles depending on the promo terms. Ask the store cashier to run the transaction specifically as BNPL on the ${bank.name} terminal.`,
+      },
+    ],
+    crossLinks: [
+      { label: `All ${bank.short_name} Credit Card Promos`, href: bank.hub_path },
+      { label: "Power Mac Center Promos", href: "/power-mac-center-credit-card-promo" },
+      { label: "All Installment Promos PH", href: "/installment-credit-card-promos-philippines" },
+      ...BANK_INSTALLMENT_LINKS.filter((l) => l.href !== path),
+    ],
+  };
+}
+
 export const TIER2_HUBS: HubDefinition[] = BANKS.map(buildBankHub);
 export const BANK_DINING_HUBS: HubDefinition[] = BANKS.filter((b) => BANK_DINING_SET.has(b.id)).map(
   buildBankDiningHub,
 );
+export const BANK_TRAVEL_HUBS: HubDefinition[] = BANKS.filter((b) => BANK_TRAVEL_SET.has(b.id)).map(
+  buildBankTravelHub,
+);
+export const BANK_INSTALLMENT_HUBS: HubDefinition[] = BANKS.filter((b) =>
+  BANK_INSTALLMENT_SET.has(b.id),
+).map(buildBankInstallmentHub);
 export const BANK_NAFFL_HUBS: HubDefinition[] = BANKS.filter((b) => BANK_NAFFL_SET.has(b.id)).map(
   buildBankNafflHub,
 );
@@ -624,6 +841,8 @@ export const ALL_HUBS: HubDefinition[] = [
   ...TIER1_HUBS,
   ...TIER2_HUBS,
   ...BANK_DINING_HUBS,
+  ...BANK_TRAVEL_HUBS,
+  ...BANK_INSTALLMENT_HUBS,
   ...BANK_NAFFL_HUBS,
   ...TIER3_HUBS,
 ];
@@ -644,6 +863,14 @@ export function promosForHub(hub: HubDefinition, allPromos: Promo[]): {
       (p) =>
         p.bank_id === hub.bankId &&
         (p.category_tags.includes("dining") || p.category_tags.includes("50-off-dining")),
+    );
+  } else if (hub.bankId && hub.bankCategoryTag === "travel") {
+    matching = allPromos.filter(
+      (p) => p.bank_id === hub.bankId && p.category_tags.includes("travel"),
+    );
+  } else if (hub.bankId && hub.bankCategoryTag === "installment") {
+    matching = allPromos.filter(
+      (p) => p.bank_id === hub.bankId && p.category_tags.includes("installment"),
     );
   } else if (hub.bankId && hub.bankCategoryTag === "naffl") {
     matching = allPromos.filter(
@@ -673,6 +900,12 @@ export function promosForHub(hub: HubDefinition, allPromos: Promo[]): {
         break;
       case "airport-lounge":
         matching = allPromos.filter((p) => isAirportLoungePromo(p));
+        break;
+      case "grocery-supermarket":
+        matching = allPromos.filter((p) => isGroceryPromo(p));
+        break;
+      case "gas-fuel":
+        matching = allPromos.filter((p) => isFuelPromo(p));
         break;
       default:
         matching = [];

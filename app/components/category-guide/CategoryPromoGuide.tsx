@@ -11,6 +11,40 @@ import styles from "../bank-guide/page.module.css";
 
 const siteUrl = "https://www.creditcardpromos.ph";
 
+const BANK_CATEGORY_HUBS: Record<string, Record<string, string>> = {
+  Dining: {
+    BPI: "/bpi-dining-credit-card-promos",
+    BDO: "/bdo-dining-credit-card-promos",
+    Metrobank: "/metrobank-dining-credit-card-promos",
+    RCBC: "/rcbc-dining-credit-card-promos",
+    EastWest: "/eastwest-dining-credit-card-promos",
+    UnionBank: "/unionbank-dining-credit-card-promos",
+  },
+  "Travel & Leisure": {
+    BPI: "/bpi-travel-credit-card-promos",
+    BDO: "/bdo-travel-credit-card-promos",
+    Metrobank: "/metrobank-travel-credit-card-promos",
+    RCBC: "/rcbc-travel-credit-card-promos",
+    EastWest: "/eastwest-travel-credit-card-promos",
+    UnionBank: "/unionbank-travel-credit-card-promos",
+    "Security Bank": "/security-bank-travel-credit-card-promos",
+  },
+  "Installments & Financing": {
+    BPI: "/bpi-installment-credit-card-promos",
+    BDO: "/bdo-installment-credit-card-promos",
+    Metrobank: "/metrobank-installment-credit-card-promos",
+    RCBC: "/rcbc-installment-credit-card-promos",
+    EastWest: "/eastwest-installment-credit-card-promos",
+    "Security Bank": "/security-bank-installment-credit-card-promos",
+  },
+};
+
+const FEATURED_SHORTCUT_BY_CATEGORY: Record<string, { label: string; href: string }> = {
+  Dining: { label: "50% Off Dining Promos", href: "/50-off-dining-credit-card-promos" },
+  "Travel & Leisure": { label: "Free Airport Lounge Access", href: "/free-airport-lounge-access-credit-cards-ph" },
+  "Installments & Financing": { label: "Power Mac Center 0% Installment", href: "/power-mac-center-credit-card-promo" },
+};
+
 export default function CategoryPromoGuide({ guide }: { guide: CategoryGuide }) {
   const today = manilaDate();
   const promos = currentPromosForPage(promosJson, today).filter((promo) => promo.categories.includes(guide.category));
@@ -93,6 +127,21 @@ export default function CategoryPromoGuide({ guide }: { guide: CategoryGuide }) 
           {categoryGuides.map((category) => <Link key={category.slug} href={category.path}>{category.label} promos</Link>)}
         </nav>
 
+        {BANK_CATEGORY_HUBS[guide.category] && (
+          <nav className={styles.categories} aria-label={`${guide.label} promos by bank`} style={{ marginTop: 10 }}>
+            {FEATURED_SHORTCUT_BY_CATEGORY[guide.category] && (
+              <Link href={FEATURED_SHORTCUT_BY_CATEGORY[guide.category].href}>
+                {FEATURED_SHORTCUT_BY_CATEGORY[guide.category].label}
+              </Link>
+            )}
+            {Object.entries(BANK_CATEGORY_HUBS[guide.category]).map(([bankName, href]) => (
+              <Link key={href} href={href}>
+                {bankName} {guide.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+
         {bankSections.map((section) => (
           <section className={styles.category} id={section.slug} key={section.bank} aria-labelledby={`${section.slug}-heading`}>
             <div className={styles.sectionHeading}>
@@ -115,7 +164,13 @@ export default function CategoryPromoGuide({ guide }: { guide: CategoryGuide }) 
                 </article>
               ))}
             </div>
-            {section.promos.length > 3 && <p className={styles.note}><Link href={bankDirectoryUrl(section.bank, guide.category)}>Browse all {section.promos.length} {section.bank} {guide.label.toLowerCase()} offers</Link>.</p>}
+            {section.promos.length > 3 && (
+              <p className={styles.note}>
+                <Link href={BANK_CATEGORY_HUBS[guide.category]?.[section.bank] ?? bankDirectoryUrl(section.bank, guide.category)}>
+                  Browse all {section.promos.length} {section.bank} {guide.label.toLowerCase()} offers
+                </Link>.
+              </p>
+            )}
           </section>
         ))}
 

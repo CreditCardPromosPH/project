@@ -180,7 +180,7 @@ export type HubDefinition = {
   description: string;
   intro: string;
   bankId?: string;
-  bankCategoryTag?: "dining" | "naffl";
+  bankCategoryTag?: "dining" | "naffl" | "travel" | "installment";
   merchantId?: string;
   showBankFilter: boolean;
   showCategoryFilter: boolean;

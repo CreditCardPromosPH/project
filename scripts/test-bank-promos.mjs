@@ -97,8 +97,8 @@ test("category landing pages have stable slugs and useful content", () => {
   assert.ok(currentPromosForPage([{ ...promo, categories: ["Dining"] }], today).length > 0);
 });
 
-test("all 33 evergreen hubs resolve cleanly without months or years in slugs and exclude HSBC", () => {
-  assert.equal(ALL_HUBS.length, 33);
+test("all 48 evergreen hubs resolve cleanly without months or years in slugs and exclude HSBC", () => {
+  assert.equal(ALL_HUBS.length, 48);
   assert.equal(hubForSlug("hsbc-credit-card-promos"), undefined);
   for (const hub of ALL_HUBS) {
     assert.equal(hubForSlug(hub.slug)?.id, hub.id);
@@ -115,11 +115,23 @@ test("all 33 evergreen hubs resolve cleanly without months or years in slugs and
     "rcbc-dining-credit-card-promos",
     "eastwest-dining-credit-card-promos",
     "unionbank-dining-credit-card-promos",
+    "bpi-travel-credit-card-promos",
+    "bdo-travel-credit-card-promos",
+    "metrobank-travel-credit-card-promos",
+    "rcbc-travel-credit-card-promos",
+    "eastwest-travel-credit-card-promos",
+    "unionbank-travel-credit-card-promos",
+    "security-bank-travel-credit-card-promos",
+    "bpi-installment-credit-card-promos",
+    "bdo-installment-credit-card-promos",
+    "metrobank-installment-credit-card-promos",
+    "eastwest-installment-credit-card-promos",
+    "security-bank-installment-credit-card-promos",
   ]) {
     const hub = hubForSlug(slug);
     assert.ok(hub, `missing hub ${slug}`);
     const { active } = promosForHub(hub, all);
-    assert.ok(active.length >= 15, `${slug} expected >= 15 active dining promos, got ${active.length}`);
+    assert.ok(active.length >= 15, `${slug} expected >= 15 active promos, got ${active.length}`);
   }
   for (const slug of [
     "bpi-naffl-credit-card-promo",
@@ -127,8 +139,16 @@ test("all 33 evergreen hubs resolve cleanly without months or years in slugs and
     "rcbc-naffl-credit-card-promo",
     "unionbank-naffl-credit-card-promo",
     "bdo-naffl-credit-card-promo",
+    "rcbc-installment-credit-card-promos",
+    "grocery-supermarket-credit-card-promos-ph",
+    "gas-station-credit-card-promos-ph",
   ]) {
-    assert.ok(hubForSlug(slug), `missing hub ${slug}`);
+    const hub = hubForSlug(slug);
+    assert.ok(hub, `missing hub ${slug}`);
+    const { active } = promosForHub(hub, all);
+    if (slug === "grocery-supermarket-credit-card-promos-ph" || slug === "gas-station-credit-card-promos-ph") {
+      assert.ok(active.length >= 5, `${slug} expected >= 5 active promos, got ${active.length}`);
+    }
   }
 });
 

@@ -24,6 +24,27 @@ const BANK_DINING_HUB_BY_PARAM: Record<string, string> = {
   eastwest: "/eastwest-dining-credit-card-promos",
 };
 
+const BANK_TRAVEL_HUB_BY_PARAM: Record<string, string> = {
+  bpi: "/bpi-travel-credit-card-promos",
+  bdo: "/bdo-travel-credit-card-promos",
+  metrobank: "/metrobank-travel-credit-card-promos",
+  unionbank: "/unionbank-travel-credit-card-promos",
+  rcbc: "/rcbc-travel-credit-card-promos",
+  eastwest: "/eastwest-travel-credit-card-promos",
+  "security bank": "/security-bank-travel-credit-card-promos",
+  "security-bank": "/security-bank-travel-credit-card-promos",
+};
+
+const BANK_INSTALLMENT_HUB_BY_PARAM: Record<string, string> = {
+  bpi: "/bpi-installment-credit-card-promos",
+  bdo: "/bdo-installment-credit-card-promos",
+  metrobank: "/metrobank-installment-credit-card-promos",
+  rcbc: "/rcbc-installment-credit-card-promos",
+  eastwest: "/eastwest-installment-credit-card-promos",
+  "security bank": "/security-bank-installment-credit-card-promos",
+  "security-bank": "/security-bank-installment-credit-card-promos",
+};
+
 const FILTER_PARAMS = ["bank", "category", "q", "sort"] as const;
 
 export function proxy(request: NextRequest) {
@@ -56,16 +77,25 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Permanently redirect single-bank Dining filter URLs (e.g. /?bank=EastWest&category=Dining) to their Bank Dining hub.
-  if (
-    bankValues.length === 1 &&
-    categoryValues.length === 1 &&
-    categoryValues[0].toLowerCase() === "dining" &&
-    !hasSearchOrSort
-  ) {
-    const diningHubPath = BANK_DINING_HUB_BY_PARAM[bankValues[0].toLowerCase()];
-    if (diningHubPath) {
-      return NextResponse.redirect(new URL(diningHubPath, request.url), 301);
+  // Permanently redirect single-bank Dining, Travel, or Installment filter URLs to their dedicated hub.
+  if (bankValues.length === 1 && categoryValues.length === 1 && !hasSearchOrSort) {
+    const bankKey = bankValues[0].toLowerCase();
+    const categoryKey = categoryValues[0].toLowerCase();
+
+    if (categoryKey === "dining" && BANK_DINING_HUB_BY_PARAM[bankKey]) {
+      return NextResponse.redirect(new URL(BANK_DINING_HUB_BY_PARAM[bankKey], request.url), 301);
+    }
+    if (
+      (categoryKey === "travel & leisure" || categoryKey === "travel") &&
+      BANK_TRAVEL_HUB_BY_PARAM[bankKey]
+    ) {
+      return NextResponse.redirect(new URL(BANK_TRAVEL_HUB_BY_PARAM[bankKey], request.url), 301);
+    }
+    if (
+      (categoryKey === "installments & financing" || categoryKey === "installments") &&
+      BANK_INSTALLMENT_HUB_BY_PARAM[bankKey]
+    ) {
+      return NextResponse.redirect(new URL(BANK_INSTALLMENT_HUB_BY_PARAM[bankKey], request.url), 301);
     }
   }
 
