@@ -5,7 +5,8 @@ import clientPromos from "../app/data/promos-client.json" with { type: "json" };
 import { bankGuideForSlug, bankGuides, bankPagePath, legacyBankPagePath } from "../app/lib/bank-guide.ts";
 import { categoryGuideForSlug, categoryGuides } from "../app/lib/category-guide.ts";
 import { bankDirectoryUrl, bankPromosForPage, currentPromosForPage, manilaDate, promoStatus, selectCategoryPromos } from "../app/lib/bank-promos.ts";
-import { computeLifecycleStatus, getAllNormalizedPromos, getFlagshipPromoBySlug, getFlagshipPromos } from "../app/lib/promos-engine.ts";
+import { computeLifecycleStatus, getAcquisitionOffers, getAllNormalizedPromos, getFlagshipPromoBySlug, getFlagshipPromos, getPromoById } from "../app/lib/promos-engine.ts";
+import { buildPromoShareDescription, promoSharePath, promoShareUrl, resolvePromoOgImage } from "../app/lib/promo-share.ts";
 import {
   extractDiscountHeadline,
   extractMinSpend,
@@ -237,4 +238,35 @@ test("50% off dining comparison table selects bank-diverse, real-term rows witho
     assert.ok(row.internalHref || row.externalUrl);
   }
   assert.ok(rows.some((r) => r.internalHref === "/promos/bpi-spectrum-fairmont-makati-50-off"));
+});
+
+test("promo share helpers generate canonical paths, OG images, and lookup by id", () => {
+  assert.equal(promoSharePath({ id: "abc123", slug: "bpi-promo", hasDetailPage: true }), "/promos/bpi-promo");
+  assert.equal(promoSharePath({ id: "abc123", slug: null, hasDetailPage: false }), "/p/abc123");
+  assert.equal(promoShareUrl("/p/abc123"), "https://www.creditcardpromos.ph/p/abc123");
+  assert.equal(promoShareUrl("/p/abc123", "http://localhost:3000/"), "http://localhost:3000/p/abc123");
+  assert.equal(resolvePromoOgImage("/promo-images/bpi/test.jpg"), "https://www.creditcardpromos.ph/promo-images/bpi/test.jpg");
+  assert.equal(resolvePromoOgImage("https://example.com/a.jpg"), "https://example.com/a.jpg");
+  assert.equal(resolvePromoOgImage(""), null);
+
+  const desc = buildPromoShareDescription({
+    bankName: "BPI",
+    title: "Cafe 1228 Promo",
+    summary: "Enjoy 50% off with your BPI Card.",
+    validUntil: "2027-01-31",
+    isDateConfirmed: true,
+    isExpired: false,
+  });
+  assert.match(desc, /50% off/);
+  assert.match(desc, /Valid until Jan 31, 2027/);
+
+  const firstPromo = clientPromos[0];
+  const resolved = getPromoById(firstPromo.id, "2026-12-12");
+  assert.equal(resolved?.id, firstPromo.id);
+  assert.equal(resolved?.bank_name, firstPromo.bank);
+  assert.equal(getPromoById("nonexistent-promo-id", "2026-12-12"), undefined);
+
+  const offers = getAcquisitionOffers(undefined, "2026-12-12");
+  assert.ok(offers.length > 0);
+  assert.ok(offers.every((offer) => Boolean(offer.share_path)));
 });

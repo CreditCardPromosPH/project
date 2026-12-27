@@ -45,8 +45,12 @@
 .cardDetails > div { display: flex; gap: 8px; align-items: flex-start; }
 .cardDetails dt { padding-top: 3px; }
 .cardDetails dd { margin: 0; }
-.officialLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 14px; }
+.cardFooterRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.officialLink { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; min-width: 0; }
 .missingLink { color: var(--muted); font-size: 14px; }
+.shareButton { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: #f8fafd; color: #364761; font-size: 13px; font-weight: 700; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+.shareButton:hover { border-color: #9cb8ee; background: #edf3ff; color: var(--blue-dark); }
+.shareButtonCopied { border-color: #86efac; background: #f0fdf4; color: #166534; }
 .note { margin: 18px 0 0; font-size: 14px; color: var(--muted); }
 .editorial { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 40px; padding: 40px 0; border-bottom: 1px solid var(--line); }
 .editorial h2 { font-size: 24px; }

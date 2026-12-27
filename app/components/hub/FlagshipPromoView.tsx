@@ -3,8 +3,10 @@ import { ArrowRight, CalendarDays, ChevronRight, CreditCard, ExternalLink, Tag }
 import { getBankById } from "../../data/banks";
 import { getMerchantById } from "../../data/merchants";
 import { formatPromoDate, manilaDate } from "../../lib/bank-promos";
+import { promoSharePath } from "../../lib/promo-share";
 import { getAllNormalizedPromos, sortPromos } from "../../lib/promos-engine";
 import type { Promo } from "../../lib/schema";
+import CopyShareButton from "../CopyShareButton";
 import BankLogoBadge from "./BankLogoBadge";
 import PromoOutboundLink from "../PromoOutboundLink";
 import PromoImage from "../bank-guide/PromoImage";
@@ -149,25 +151,40 @@ export default function FlagshipPromoView({ promo }: { promo: Promo }) {
                         <h3 className={styles.cardTitle}>{alt.title}</h3>
                         <p className={styles.disclaimer}>{alt.mechanics_summary[0]}</p>
                         <div className={styles.cardActions}>
-                          {alt.has_detail_page && alt.slug ? (
-                            <Link className={styles.primaryAction} href={`/promos/${alt.slug}`}>
-                              <span>Full Mechanics</span>
-                              <ArrowRight size={15} aria-hidden="true" />
-                            </Link>
-                          ) : (
-                            <PromoOutboundLink
-                              className={styles.primaryAction}
-                              href={alt.external_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                          <div className={styles.cardActionRow}>
+                            {alt.has_detail_page && alt.slug ? (
+                              <Link className={styles.primaryAction} href={`/promos/${alt.slug}`}>
+                                <span>Full Mechanics</span>
+                                <ArrowRight size={15} aria-hidden="true" />
+                              </Link>
+                            ) : (
+                              <PromoOutboundLink
+                                className={styles.primaryAction}
+                                href={alt.external_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                bank={alt.bank_name}
+                                category={alt.category_tags[0] ?? ""}
+                                promoTitle={alt.title}
+                              >
+                                <span>View Official Promo</span>
+                                <ExternalLink size={15} aria-hidden="true" />
+                              </PromoOutboundLink>
+                            )}
+                            <CopyShareButton
+                              path={promoSharePath({
+                                id: alt.id,
+                                slug: alt.slug,
+                                hasDetailPage: alt.has_detail_page,
+                              })}
+                              promoTitle={`${alt.bank_name} ${alt.title}`}
                               bank={alt.bank_name}
-                              category={alt.category_tags[0] ?? ""}
-                              promoTitle={alt.title}
-                            >
-                              <span>View Official Promo</span>
-                              <ExternalLink size={15} aria-hidden="true" />
-                            </PromoOutboundLink>
-                          )}
+                              placement="flagship_alternative"
+                              className={styles.cardShareBtn}
+                              copiedClassName={styles.shareBtnCopied}
+                              iconSize={14}
+                            />
+                          </div>
                         </div>
                       </div>
                     </article>
@@ -258,6 +275,21 @@ export default function FlagshipPromoView({ promo }: { promo: Promo }) {
                 <ExternalLink size={16} aria-hidden="true" />
               </PromoOutboundLink>
             )}
+            <CopyShareButton
+              path={promoSharePath({
+                id: promo.id,
+                slug: promo.slug,
+                hasDetailPage: promo.has_detail_page,
+              })}
+              promoTitle={`${promo.bank_name} ${promo.title}`}
+              bank={promo.bank_name}
+              placement="flagship_hero"
+              className={styles.heroShareBtn}
+              copiedClassName={styles.shareBtnCopied}
+              label="Copy link"
+              copiedLabel="Link copied!"
+              iconSize={16}
+            />
             {bank && (
               <Link className={styles.heroSecondaryBtn} href={bank.hub_path}>
                 All {bank.name} Credit Card Promos <ArrowRight size={16} aria-hidden="true" />

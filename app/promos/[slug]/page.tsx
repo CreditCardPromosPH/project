@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import FlagshipPromoView from "../../components/hub/FlagshipPromoView";
 import { FLAGSHIP_PROMOS } from "../../data/flagship-promos";
+import {
+  SITE_URL,
+  buildPromoShareDescription,
+  resolvePromoOgImage,
+} from "../../lib/promo-share";
 import { getFlagshipPromoBySlug } from "../../lib/promos-engine";
 import { DEFAULT_OG_IMAGE } from "../../lib/site-metadata";
 
@@ -22,10 +27,16 @@ export async function generateMetadata({
   if (!promo || !promo.has_detail_page || !promo.slug) return {};
 
   const title = `${promo.bank_name} ${promo.title} — Mechanics, Eligible Cards & Dates`;
-  const description =
-    promo.mechanics_summary[0] ??
-    `Check eligible cards, spend mechanics, and validity dates for ${promo.bank_name} ${promo.title} on CreditCardPromos.ph.`;
+  const description = buildPromoShareDescription({
+    bankName: promo.bank_name,
+    title: promo.title,
+    summary: promo.mechanics_summary[0],
+    validUntil: promo.valid_until,
+    isDateConfirmed: promo.is_date_confirmed,
+    isExpired: promo.status === "expired",
+  });
   const canonicalPath = `/promos/${promo.slug}`;
+  const ogImage = resolvePromoOgImage(promo.image_url);
 
   return {
     title,
@@ -34,16 +45,19 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      url: `https://www.creditcardpromos.ph${canonicalPath}`,
+      url: `${SITE_URL}${canonicalPath}`,
       siteName: "CreditCardPromos.ph",
       locale: "en_PH",
       type: "article",
-      images: [DEFAULT_OG_IMAGE],
+      images: ogImage
+        ? [{ url: ogImage, alt: `${promo.bank_name} credit card promo: ${promo.title}` }]
+        : [DEFAULT_OG_IMAGE],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
+      images: [ogImage ?? DEFAULT_OG_IMAGE.url],
     },
   };
 }

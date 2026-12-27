@@ -140,6 +140,7 @@ export type AcquisitionOffer = {
   valid_until: string | null;
   status: PromoLifecycleStatus;
   flagship_slug?: string;
+  share_path?: string;
 };
 
 export type LoungeCardEntry = {

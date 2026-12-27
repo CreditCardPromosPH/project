@@ -45,7 +45,7 @@ const BANK_INSTALLMENT_HUB_BY_PARAM: Record<string, string> = {
   "security-bank": "/security-bank-installment-credit-card-promos",
 };
 
-const FILTER_PARAMS = ["bank", "category", "q", "sort"] as const;
+const FILTER_PARAMS = ["bank", "category", "q", "sort", "promo"] as const;
 
 export function proxy(request: NextRequest) {
   const { searchParams } = request.nextUrl;

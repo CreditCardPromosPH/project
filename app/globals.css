@@ -100,10 +100,10 @@ h1 span { color: var(--blue); }
 .listing-toolbar strong { color: var(--ink); }
 .last-checked { color: #8391a5; }
 .promo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
-.promo-card { position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: 0 5px 14px rgb(35 57 89 / 5%); transition: transform .16s ease, box-shadow .16s ease; }
+.promo-card { position: relative; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: 0 5px 14px rgb(35 57 89 / 5%); transition: transform .16s ease, box-shadow .16s ease; }
 .promo-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(35 57 89 / 13%); }
 .promo-card.is-expired { opacity: .78; }
-.promo-card-button { display: block; width: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; }
+.promo-card-button { flex: 1; display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; }
 .promo-media { position: relative; aspect-ratio: 1.72 / 1; overflow: hidden; background: #e7edf7; }
 .promo-image { width: 100%; height: 100%; display: block; object-fit: cover; }
 .promo-image-fallback { width: 100%; height: 100%; display: grid; place-items: center; color: white; font-size: 44px; font-weight: 900; }
@@ -115,7 +115,7 @@ h1 span { color: var(--blue); }
 .promo-bank-badge .bank-logo { width: 23px; height: 23px; }
 .promo-bank-badge .bank-mark-fallback { font-size: 9px; }
 .ending-badge { position: absolute; right: 12px; top: 14px; padding: 7px 9px; border-radius: 7px; color: #8b4710; background: #fff0d8; font-size: 12px; font-weight: 800; }
-.promo-card-body { padding: 24px 24px 17px; }
+.promo-card-body { flex: 1; display: flex; flex-direction: column; padding: 24px 24px 17px; }
 .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .promo-tag { display: inline-block; max-width: 100%; overflow: hidden; padding: 6px 10px; border-radius: 5px; color: #33435c; background: #f0f4f8; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .promo-discount-badge { display: inline-flex; align-items: center; max-width: 100%; overflow: hidden; padding: 6px 10px; border-radius: 5px; color: #ffffff; background: var(--blue-dark); font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
@@ -135,12 +135,16 @@ h1 span { color: var(--blue); }
 .site-footer a { color: #40506a; font-size: 14px; font-weight: 700; }
 .site-footer a:hover { color: var(--blue); text-decoration: underline; }
 .promo-card-body > p { display: -webkit-box; margin: 0 0 16px; overflow: hidden; color: #56657c; font-size: 16px; line-height: 1.48; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.promo-meta-stack { display: grid; gap: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.promo-meta-stack { display: grid; gap: 6px; margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); }
 .promo-meta { display: flex; gap: 7px; color: #5c6d85; font-size: 13.5px; line-height: 1.35; }
 .promo-meta span { display: inline-flex; align-items: flex-start; gap: 7px; min-width: 0; }
 .promo-meta svg { flex: 0 0 auto; margin-top: 2px; color: #708198; }
-.offer-link { display: inline-flex; align-items: center; gap: 6px; margin: 0 24px 22px; color: var(--blue); font-size: 14px; font-weight: 800; }
+.promo-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 24px 20px; padding-top: 12px; border-top: 1px solid #eef2f8; }
+.offer-link { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-size: 14px; font-weight: 800; }
 .offer-link:hover, .drawer-offer-link:hover { color: var(--blue-dark); text-decoration: underline; }
+.promo-share-button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; color: #40506a; background: #f8fafd; font-size: 13px; font-weight: 700; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+.promo-share-button:hover { border-color: #9cb8ee; color: var(--blue-dark); background: #edf3ff; }
+.promo-share-button.is-copied { border-color: #86efac; color: #166534; background: #f0fdf4; }
 .load-more { display: block; margin: 42px auto 0; padding: 14px 26px; border: 2px solid var(--blue); border-radius: 10px; color: var(--blue); background: white; font-weight: 800; }
 .load-more:hover { color: white; background: var(--blue); }
 .empty-state { display: grid; justify-items: center; gap: 9px; padding: 90px 20px; border: 1px dashed #bdcbe0; border-radius: 16px; background: white; color: var(--muted); text-align: center; }
@@ -166,7 +170,11 @@ h1 span { color: var(--blue); }
 .detail-list div { display: grid; grid-template-columns: 150px 1fr; gap: 18px; }
 .detail-list dt { display: inline-flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 14px; font-weight: 800; }
 .detail-list dd { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
+.drawer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
 .drawer-offer-link { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-size: 17px; font-weight: 800; }
+.drawer-share-button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border: 1px solid var(--line); border-radius: 10px; color: #26354f; background: #f8fafd; font-size: 15px; font-weight: 700; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+.drawer-share-button:hover { border-color: #9cb8ee; color: var(--blue-dark); background: #edf3ff; }
+.drawer-share-button.is-copied { border-color: #86efac; color: #166534; background: #f0fdf4; }
 .drawer-note { margin: 32px 0 0; color: #8491a4; font-size: 13px; line-height: 1.5; }
 
 .guide-shell { min-height: 100vh; background: #f6f8fb; }
@@ -288,7 +296,7 @@ h1 span { color: var(--blue); }
   .promo-card h3 { font-size: 20px; }
   .site-footer-inner { width: min(100% - 32px, 680px); grid-template-columns: 1fr 1fr; }
   .promo-card-body { padding: 18px 18px 14px; }
-  .offer-link { margin-left: 18px; margin-right: 18px; }
+  .promo-card-footer { margin-left: 18px; margin-right: 18px; }
 }
 
 @media (max-width: 560px) {

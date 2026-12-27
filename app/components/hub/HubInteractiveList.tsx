@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardCheck, CreditCard, ExternalLink, Tag } from "lucide-react";
 import type { Bank, Promo, PromoCategoryTag } from "../../lib/schema";
 import { trackPromoOutboundClick } from "../../lib/analytics";
+import { promoSharePath } from "../../lib/promo-share";
+import CopyShareButton from "../CopyShareButton";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
 
@@ -412,32 +414,77 @@ export default function HubInteractiveList({
                           <span>Full Mechanics &amp; Spend Tiers</span>
                           <ArrowRight size={15} aria-hidden="true" />
                         </Link>
-                        {promo.external_url && (
-                          <a
-                            className={styles.secondaryAction}
-                            href={promo.external_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => trackHubOutboundClick(promo)}
-                          >
-                            <span>Official {promo.bank_name} Link</span>
-                            <ExternalLink size={14} aria-hidden="true" />
-                          </a>
-                        )}
+                        <div className={styles.cardActionRow}>
+                          {promo.external_url && (
+                            <a
+                              className={styles.secondaryAction}
+                              href={promo.external_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => trackHubOutboundClick(promo)}
+                            >
+                              <span>Official {promo.bank_name} Link</span>
+                              <ExternalLink size={14} aria-hidden="true" />
+                            </a>
+                          )}
+                          <CopyShareButton
+                            path={promoSharePath({
+                              id: promo.id,
+                              slug: promo.slug,
+                              hasDetailPage: promo.has_detail_page,
+                            })}
+                            promoTitle={`${promo.bank_name} ${promo.title}`}
+                            bank={promo.bank_name}
+                            placement="hub_card"
+                            className={styles.cardShareBtn}
+                            copiedClassName={styles.shareBtnCopied}
+                            iconSize={14}
+                          />
+                        </div>
                       </>
                     ) : promo.external_url ? (
-                      <a
-                        className={styles.primaryAction}
-                        href={promo.external_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackHubOutboundClick(promo)}
-                      >
-                        <span>View Official Promo / Register</span>
-                        <ExternalLink size={15} aria-hidden="true" />
-                      </a>
+                      <div className={styles.cardActionRow}>
+                        <a
+                          className={styles.primaryAction}
+                          href={promo.external_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => trackHubOutboundClick(promo)}
+                        >
+                          <span>View Official Promo / Register</span>
+                          <ExternalLink size={15} aria-hidden="true" />
+                        </a>
+                        <CopyShareButton
+                          path={promoSharePath({
+                            id: promo.id,
+                            slug: promo.slug,
+                            hasDetailPage: promo.has_detail_page,
+                          })}
+                          promoTitle={`${promo.bank_name} ${promo.title}`}
+                          bank={promo.bank_name}
+                          placement="hub_card"
+                          className={styles.cardShareBtn}
+                          copiedClassName={styles.shareBtnCopied}
+                          iconSize={14}
+                        />
+                      </div>
                     ) : (
-                      <span className={styles.disclaimer}>Official bank link unavailable</span>
+                      <div className={styles.cardActionRow}>
+                        <span className={styles.disclaimer}>Official bank link unavailable</span>
+                        <CopyShareButton
+                          path={promoSharePath({
+                            id: promo.id,
+                            slug: promo.slug,
+                            hasDetailPage: promo.has_detail_page,
+                          })}
+                          promoTitle={`${promo.bank_name} ${promo.title}`}
+                          bank={promo.bank_name}
+                          placement="hub_card"
+                          className={styles.cardShareBtn}
+                          copiedClassName={styles.shareBtnCopied}
+                          iconSize={14}
+                        />
+                      </div>
                     )}
                   </div>
                 </div>

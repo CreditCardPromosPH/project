@@ -273,6 +273,7 @@ def main():
     today = manila_today()
     promos = []
     expired_promos = []
+    seen_id_keys: dict[str, int] = {}
     for row in range(7, sheet.max_row + 1):
         if not any(sheet.cell(row=row, column=column).value is not None for column in range(1, sheet.max_column + 1)):
             continue
@@ -289,7 +290,11 @@ def main():
         raw_categories = [part.strip() for part in re.split(r"\s*;\s*", categories_raw) if part.strip()]
         summary = value(row, "Offer summary")
         categories = normalize_categories(raw_categories, promo, summary)
-        identifier = hashlib.sha1(f"{bank}|{promo}|{offer_url}|{row}".encode()).hexdigest()[:16]
+        id_base = f"{bank}|{promo}|{offer_url}"
+        seen_count = seen_id_keys.get(id_base, 0) + 1
+        seen_id_keys[id_base] = seen_count
+        id_seed = id_base if seen_count == 1 else f"{id_base}#{seen_count}"
+        identifier = hashlib.sha1(id_seed.encode()).hexdigest()[:16]
 
         image_url = value(row, "Image")
         image_url = image_url if image_url.startswith(("http://", "https://")) else ""

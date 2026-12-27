@@ -16,7 +16,10 @@ import {
 } from "lucide-react";
 import promoDataJson from "../../data/promos-client.json";
 import promoMetaJson from "../../data/meta.json";
+import { FLAGSHIP_BY_URL } from "../../data/flagship-promos";
 import { trackPromoOutboundClick } from "../../lib/analytics";
+import { promoSharePath } from "../../lib/promo-share";
+import CopyShareButton from "../CopyShareButton";
 import {
   extractDiscountHeadline,
   extractMaxDiscount,
@@ -55,6 +58,7 @@ type Promo = RawClientPromo & {
   maxDiscount: string | null;
   validDays: string | null;
   registrationSignal: RegistrationSignal | null;
+  sharePath: string;
 };
 
 const promoData: Promo[] = (promoDataJson as RawClientPromo[])
@@ -62,6 +66,7 @@ const promoData: Promo[] = (promoDataJson as RawClientPromo[])
   .map((item) => {
     const cardTypes = item.cardTypes ?? "";
     const combinedText = `${item.promo} ${item.summary}`;
+    const flagship = item.offerUrl ? FLAGSHIP_BY_URL.get(item.offerUrl.trim()) : undefined;
     return {
       ...item,
       cardTypes,
@@ -72,6 +77,11 @@ const promoData: Promo[] = (promoDataJson as RawClientPromo[])
       maxDiscount: extractMaxDiscount(combinedText),
       validDays: extractValidDays(combinedText),
       registrationSignal: extractRegistrationSignal(item.promo, item.summary),
+      sharePath: promoSharePath({
+        id: item.id,
+        slug: flagship?.slug,
+        hasDetailPage: Boolean(flagship),
+      }),
     };
   });
 const promoMeta = promoMetaJson as { checkedAt: string };
@@ -210,6 +220,7 @@ function directoryParamsFromLocation() {
     categories: read("category").flatMap((value) => value.split(",")).filter(Boolean),
     query: hashParams.get("q") ?? searchParams.get("q"),
     sort: hashParams.get("sort") ?? searchParams.get("sort"),
+    promoId: hashParams.get("promo") ?? searchParams.get("promo"),
   };
 }
 
@@ -272,6 +283,10 @@ export default function HomeDirectory({
         requestAnimationFrame(() => {
           document.getElementById("directory-filters")?.scrollIntoView({ block: "start" });
         });
+      }
+      if (requested.promoId) {
+        const matched = promoData.find((item) => item.id === requested.promoId);
+        if (matched) setSelectedPromo(matched);
       }
     };
 
@@ -506,18 +521,29 @@ export default function HomeDirectory({
                       </div>
                     </div>
                   </button>
-                  <a
-                    className="offer-link"
-                    href={promo.offerUrl || "#"}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      trackHomepageOutboundClick(promo, "homepage_card");
-                    }}
-                  >
-                    View offer <ExternalLink size={14} />
-                  </a>
+                  <div className="promo-card-footer">
+                    <a
+                      className="offer-link"
+                      href={promo.offerUrl || "#"}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        trackHomepageOutboundClick(promo, "homepage_card");
+                      }}
+                    >
+                      View offer <ExternalLink size={14} />
+                    </a>
+                    <CopyShareButton
+                      path={promo.sharePath}
+                      promoTitle={`${promo.bank} ${promo.promo}`}
+                      bank={promo.bank}
+                      placement="homepage_card"
+                      className="promo-share-button"
+                      copiedClassName="is-copied"
+                      iconSize={14}
+                    />
+                  </div>
                 </article>
               );
             })}
@@ -598,15 +624,28 @@ export default function HomeDirectory({
                 </div>
                 {selectedPromo.originalDateWording && <div><dt>Source wording</dt><dd>{selectedPromo.originalDateWording}</dd></div>}
               </dl>
-              <a
-                className="drawer-offer-link"
-                href={selectedPromo.offerUrl || "#"}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => trackHomepageOutboundClick(selectedPromo, "homepage_drawer")}
-              >
-                Open original offer <ExternalLink size={17} />
-              </a>
+              <div className="drawer-actions">
+                <a
+                  className="drawer-offer-link"
+                  href={selectedPromo.offerUrl || "#"}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => trackHomepageOutboundClick(selectedPromo, "homepage_drawer")}
+                >
+                  Open original offer <ExternalLink size={17} />
+                </a>
+                <CopyShareButton
+                  path={selectedPromo.sharePath}
+                  promoTitle={`${selectedPromo.bank} ${selectedPromo.promo}`}
+                  bank={selectedPromo.bank}
+                  placement="homepage_drawer"
+                  className="drawer-share-button"
+                  copiedClassName="is-copied"
+                  label="Copy link"
+                  copiedLabel="Link copied!"
+                  iconSize={16}
+                />
+              </div>
               <p className="drawer-note">Listing summary from the bank page. Confirm the full terms, eligible cards, and current availability with the bank.</p>
             </div>
           </aside>

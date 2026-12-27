@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { AcquisitionOffer } from "../../lib/schema";
+import CopyShareButton from "../CopyShareButton";
 import PromoOutboundLink from "../PromoOutboundLink";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
@@ -128,8 +129,36 @@ export default function AcquisitionOffersList({
                       <span>Full Mechanics &amp; Eligibility Guide</span>
                       <ArrowRight size={15} aria-hidden="true" />
                     </Link>
+                    <div className={styles.cardActionRow}>
+                      <PromoOutboundLink
+                        className={styles.secondaryAction}
+                        href={offer.apply_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        bank={offer.bank_name}
+                        category={offer.offer_type}
+                        promoTitle={offer.card_name}
+                        placement="acquisition_card"
+                        isAffiliate
+                      >
+                        <span>Official {offer.bank_name} Offer Page</span>
+                        <ExternalLink size={14} aria-hidden="true" />
+                      </PromoOutboundLink>
+                      <CopyShareButton
+                        path={offer.share_path ?? `/promos/${offer.flagship_slug}`}
+                        promoTitle={`${offer.bank_name} ${offer.card_name}`}
+                        bank={offer.bank_name}
+                        placement="acquisition_card"
+                        className={styles.cardShareBtn}
+                        copiedClassName={styles.shareBtnCopied}
+                        iconSize={14}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className={styles.cardActionRow}>
                     <PromoOutboundLink
-                      className={styles.secondaryAction}
+                      className={styles.primaryAction}
                       href={offer.apply_url}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -139,25 +168,19 @@ export default function AcquisitionOffersList({
                       placement="acquisition_card"
                       isAffiliate
                     >
-                      <span>Official {offer.bank_name} Offer Page</span>
-                      <ExternalLink size={14} aria-hidden="true" />
+                      <span>View Official {offer.bank_name} Offer</span>
+                      <ExternalLink size={15} aria-hidden="true" />
                     </PromoOutboundLink>
-                  </>
-                ) : (
-                  <PromoOutboundLink
-                    className={styles.primaryAction}
-                    href={offer.apply_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    bank={offer.bank_name}
-                    category={offer.offer_type}
-                    promoTitle={offer.card_name}
-                    placement="acquisition_card"
-                    isAffiliate
-                  >
-                    <span>View Official {offer.bank_name} Offer</span>
-                    <ExternalLink size={15} aria-hidden="true" />
-                  </PromoOutboundLink>
+                    <CopyShareButton
+                      path={offer.share_path ?? offer.apply_url}
+                      promoTitle={`${offer.bank_name} ${offer.card_name}`}
+                      bank={offer.bank_name}
+                      placement="acquisition_card"
+                      className={styles.cardShareBtn}
+                      copiedClassName={styles.shareBtnCopied}
+                      iconSize={14}
+                    />
+                  </div>
                 )}
               </div>
             </div>

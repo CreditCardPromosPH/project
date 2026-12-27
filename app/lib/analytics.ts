@@ -37,3 +37,28 @@ export function trackPromoOutboundClick(payload: PromoOutboundClick) {
     // Tracking must never delay or block outbound navigation.
   }
 }
+
+export type PromoShareClick = {
+  bank?: string;
+  promo_title: string;
+  share_path: string;
+  source_page: string;
+  placement?: string;
+};
+
+export function trackPromoShareClick(payload: PromoShareClick) {
+  if (typeof window === "undefined") return;
+  try {
+    window.gtag?.("event", "promo_share_click", {
+      bank: payload.bank ?? "",
+      promo_title: payload.promo_title,
+      share_path: payload.share_path,
+      source_page: payload.source_page,
+      placement: payload.placement ?? "promo_card",
+      method: "copy_link",
+      transport_type: "beacon",
+    });
+  } catch {
+    // Tracking must never delay or block copy actions.
+  }
+}

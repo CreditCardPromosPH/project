@@ -2,7 +2,10 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronRight, CreditCard, ExternalLink } from "lucide-react";
 import promosJson from "../../data/promos.json";
 import meta from "../../data/meta.json";
+import { FLAGSHIP_BY_URL } from "../../data/flagship-promos";
 import { bankDirectoryUrl, currentPromosForPage, formatPromoDate, manilaDate, promoStatus } from "../../lib/bank-promos";
+import { promoSharePath } from "../../lib/promo-share";
+import CopyShareButton from "../CopyShareButton";
 import PromoOutboundLink from "../PromoOutboundLink";
 import { bankGuides } from "../../lib/bank-guide";
 import { categoryGuides, type CategoryGuide } from "../../lib/category-guide";
@@ -159,7 +162,22 @@ export default function CategoryPromoGuide({ guide }: { guide: CategoryGuide }) 
                       <div><dt><CreditCard size={16} aria-hidden="true" /><span className={styles.srOnly}>Card type</span></dt><dd>{promo.cardTypes ? promo.cardTypes.replaceAll(";", " / ") : "Check official terms"}</dd></div>
                       <div><dt><CalendarDays size={16} aria-hidden="true" /><span className={styles.srOnly}>Listed end date</span></dt><dd>{promoStatus(promo, today) === "check" ? `Confirm dates with ${section.bank}` : <>Listed until <time dateTime={promo.endDate!}>{formatPromoDate(promo.endDate, section.bank)}</time></>}</dd></div>
                     </dl>
-                    {promo.offerUrl ? <PromoOutboundLink className={styles.officialLink} href={promo.offerUrl} target="_blank" rel="noopener noreferrer" bank={section.bank} category={guide.category} promoTitle={promo.promo} aria-label={`View official ${section.bank} offer: ${promo.promo} (opens in a new tab)`}>View official {section.bank} offer <ExternalLink size={15} aria-hidden="true" /></PromoOutboundLink> : <span className={styles.missingLink}>Official link unavailable</span>}
+                    <div className={styles.cardFooterRow}>
+                      {promo.offerUrl ? <PromoOutboundLink className={styles.officialLink} href={promo.offerUrl} target="_blank" rel="noopener noreferrer" bank={section.bank} category={guide.category} promoTitle={promo.promo} aria-label={`View official ${section.bank} offer: ${promo.promo} (opens in a new tab)`}>View official {section.bank} offer <ExternalLink size={15} aria-hidden="true" /></PromoOutboundLink> : <span className={styles.missingLink}>Official link unavailable</span>}
+                      <CopyShareButton
+                        path={promoSharePath({
+                          id: promo.id,
+                          slug: promo.offerUrl ? FLAGSHIP_BY_URL.get(promo.offerUrl.trim())?.slug : undefined,
+                          hasDetailPage: Boolean(promo.offerUrl && FLAGSHIP_BY_URL.has(promo.offerUrl.trim())),
+                        })}
+                        promoTitle={`${section.bank} ${promo.promo}`}
+                        bank={section.bank}
+                        placement="category_guide_card"
+                        className={styles.shareButton}
+                        copiedClassName={styles.shareButtonCopied}
+                        iconSize={14}
+                      />
+                    </div>
                   </div>
                 </article>
               ))}

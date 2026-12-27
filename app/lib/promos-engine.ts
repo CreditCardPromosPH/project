@@ -355,17 +355,45 @@ export function getFlagshipPromoBySlug(slug: string, today = manilaDate()): Prom
   return getFlagshipPromos(today).find((p) => p.slug === slug);
 }
 
+export function getPromoById(
+  id: string,
+  today = manilaDate(),
+  rawActive: RawPromoRecord[] = promosJson as RawPromoRecord[],
+  rawExpired: RawPromoRecord[] = expiredPromosJson as RawPromoRecord[],
+): Promo | undefined {
+  const cleanId = id.trim();
+  if (!cleanId) return undefined;
+
+  const all = getAllNormalizedPromos(today, rawActive, rawExpired);
+  const directMatch = all.find((p) => p.id === cleanId);
+  if (directMatch) return directMatch;
+
+  const rawMatch = [...rawActive, ...rawExpired].find((r) => r.id === cleanId);
+  if (rawMatch) {
+    const normalized = normalizePromoRecord(rawMatch, today);
+    if (normalized) return normalized;
+  }
+
+  return getFlagshipPromos(today).find((p) => p.id === cleanId);
+}
+
 export function getAcquisitionOffers(
   offerTypes?: AcquisitionOfferType[],
   today = manilaDate(),
 ): AcquisitionOffer[] {
   const imageByUrl = new Map<string, string>();
+  const idByUrl = new Map<string, string>();
   for (const raw of [
     ...(promosJson as RawPromoRecord[]),
     ...(expiredPromosJson as RawPromoRecord[]),
   ]) {
-    if (raw.offerUrl && raw.imageUrl && !imageByUrl.has(raw.offerUrl.trim())) {
-      imageByUrl.set(raw.offerUrl.trim(), raw.imageUrl);
+    const url = raw.offerUrl?.trim();
+    if (!url) continue;
+    if (raw.imageUrl && !imageByUrl.has(url)) {
+      imageByUrl.set(url, raw.imageUrl);
+    }
+    if (raw.id && !idByUrl.has(url)) {
+      idByUrl.set(url, raw.id);
     }
   }
 
@@ -373,8 +401,15 @@ export function getAcquisitionOffers(
     (item) => !offerTypes || offerTypes.includes(item.offer_type),
   ).map((item) => {
     const { status } = computeLifecycleStatus(item.valid_until, today);
-    const image_url = item.image_url ?? imageByUrl.get(item.apply_url.trim()) ?? "";
-    return { ...item, image_url, status };
+    const applyUrl = item.apply_url.trim();
+    const image_url = item.image_url ?? imageByUrl.get(applyUrl) ?? "";
+    const matchedPromoId = idByUrl.get(applyUrl);
+    const share_path = item.flagship_slug
+      ? `/promos/${item.flagship_slug}`
+      : matchedPromoId
+        ? `/p/${encodeURIComponent(matchedPromoId)}`
+        : applyUrl;
+    return { ...item, image_url, status, share_path };
   });
 }
 
