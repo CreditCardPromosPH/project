@@ -430,8 +430,8 @@ export default function HubInteractiveList({
                 </div>
               </article>
 
-              {/* Contextual Mid-Page Acquisition CTA after 3rd card */}
-              {index === 2 && <AcquisitionCtaBlock cta={cta} />}
+              {/* Contextual Mid-Page Acquisition CTA after 3rd card when there are enough remaining cards */}
+              {index === 2 && displayedPromos.length >= 6 && <AcquisitionCtaBlock cta={cta} />}
             </div>
           ))}
         </div>
