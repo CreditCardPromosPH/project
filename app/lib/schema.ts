@@ -180,11 +180,13 @@ export type HubDefinition = {
   description: string;
   intro: string;
   bankId?: string;
+  bankCategoryTag?: "dining" | "naffl";
   merchantId?: string;
   showBankFilter: boolean;
   showCategoryFilter: boolean;
   acquisitionOfferTypes?: AcquisitionOfferType[];
   showLoungeDataset?: boolean;
+  subNavLinks?: HubCrossLink[];
   faqs: HubFaq[];
   crossLinks: HubCrossLink[];
   emptyStateNote?: string;

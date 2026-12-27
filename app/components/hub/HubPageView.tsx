@@ -24,10 +24,14 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
   const { active, expired } = promosForHub(hub, allPromos);
 
   const bank = hub.bankId ? getBankById(hub.bankId) : undefined;
-  const acquisitionOffers = hub.acquisitionOfferTypes
+  const allAcquisitionOffers = hub.acquisitionOfferTypes
     ? getAcquisitionOffers(hub.acquisitionOfferTypes, today)
     : [];
+  const acquisitionOffers = hub.bankId
+    ? allAcquisitionOffers.filter((o) => o.bank_id === hub.bankId)
+    : allAcquisitionOffers;
   const activeAcquisitionOffers = acquisitionOffers.filter((o) => o.status !== "expired");
+  const hasActiveNafflOffer = activeAcquisitionOffers.some((o) => o.offer_type === "naffl");
   const acquisitionUrls = new Set(activeAcquisitionOffers.map((o) => o.apply_url.trim()));
   const additionalPromos = activeAcquisitionOffers.length
     ? active.filter((p) => !acquisitionUrls.has(p.external_url.trim()))
@@ -112,11 +116,18 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
-        { "@type": "ListItem", position: 3, name: hub.shortTitle, item: pageUrl },
-      ],
+      itemListElement:
+        bank && hub.bankCategoryTag
+          ? [
+              { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+              { "@type": "ListItem", position: 2, name: `${bank.name} Credit Card Promos`, item: `${SITE_URL}${bank.hub_path}` },
+              { "@type": "ListItem", position: 3, name: hub.shortTitle, item: pageUrl },
+            ]
+          : [
+              { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+              { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
+              { "@type": "ListItem", position: 3, name: hub.shortTitle, item: pageUrl },
+            ],
     },
     {
       "@context": "https://schema.org",
@@ -159,7 +170,11 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
         <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <ChevronRight size={14} aria-hidden="true" />
-          <Link href="/guides">Guides</Link>
+          {bank && hub.bankCategoryTag ? (
+            <Link href={bank.hub_path}>{bank.name} Credit Card Promos</Link>
+          ) : (
+            <Link href="/guides">Guides</Link>
+          )}
           <ChevronRight size={14} aria-hidden="true" />
           <span aria-current="page">{hub.shortTitle}</span>
         </nav>
@@ -190,6 +205,26 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
               {activeHeadlineCount.toLocaleString()} Active {activeHeadlineCount === 1 ? "Promo" : "Promos"}
             </span>
           </div>
+          {hub.subNavLinks && hub.subNavLinks.length > 0 && (
+            <nav className={styles.bankSubNav} aria-label={`${bank?.name ?? hub.shortTitle} category shortcuts`}>
+              {hub.subNavLinks.map((item) => {
+                const isCurrent = item.href === hub.path;
+                return isCurrent ? (
+                  <span
+                    className={`${styles.bankSubNavPill} ${styles.bankSubNavPillActive}`}
+                    aria-current="page"
+                    key={item.href}
+                  >
+                    {item.label}
+                  </span>
+                ) : (
+                  <Link className={styles.bankSubNavPill} href={item.href} key={item.href}>
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
         </section>
 
         {emptyMerchantHub && (
@@ -293,12 +328,22 @@ export default function HubPageView({ hub }: { hub: HubDefinition }) {
           />
         )}
 
-        {/* Curated Acquisition Offers (NAFFL / Welcome Gifts Tier 1 Hubs) */}
+        {/* Curated Acquisition Offers (NAFFL / Welcome Gifts Tier 1 & Bank NAFFL Hubs) */}
         {activeAcquisitionOffers.length > 0 && (
           <AcquisitionOffersList
             offers={activeAcquisitionOffers}
-            heading={`Active ${hub.id === "naffl" ? "NAFFL" : "Welcome Gift"} Offers by Bank`}
-            subtitle="Verified from official Philippine bank promo listings. Confirm card tier, spend window, and new-to-bank rules before applying."
+            heading={
+              bank && hub.bankCategoryTag === "naffl"
+                ? hasActiveNafflOffer
+                  ? `Active ${bank.name} NAFFL Offers`
+                  : `Active ${bank.name} Welcome Cashback & Sign-Up Offers`
+                : `Active ${hub.id === "naffl" ? "NAFFL" : "Welcome Gift"} Offers by Bank`
+            }
+            subtitle={
+              bank && hub.bankCategoryTag === "naffl" && !hasActiveNafflOffer
+                ? `${bank.name} does not currently list an active permanent NAFFL promo in our latest snapshot, so we've highlighted its current welcome cashback offers below.`
+                : "Verified from official Philippine bank promo listings. Confirm card tier, spend window, and new-to-bank rules before applying."
+            }
           />
         )}
 

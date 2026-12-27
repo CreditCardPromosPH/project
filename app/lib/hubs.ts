@@ -34,6 +34,41 @@ const TIER3_MERCHANT_LINKS = MERCHANTS.map((m) => ({
   href: m.hub_path,
 }));
 
+const BANK_DINING_IDS = ["bpi", "bdo", "metrobank", "rcbc", "eastwest", "unionbank"] as const;
+const BANK_NAFFL_IDS = ["bpi", "metrobank", "rcbc", "unionbank", "bdo"] as const;
+
+const BANK_DINING_SET = new Set<string>(BANK_DINING_IDS);
+const BANK_NAFFL_SET = new Set<string>(BANK_NAFFL_IDS);
+
+function bankDiningPath(bank: Bank) {
+  return `/${bank.slug}-dining-credit-card-promos`;
+}
+
+function bankNafflPath(bank: Bank) {
+  return `/${bank.slug}-naffl-credit-card-promo`;
+}
+
+function bankSubNavFor(bank: Bank) {
+  const hasDining = BANK_DINING_SET.has(bank.id);
+  const hasNaffl = BANK_NAFFL_SET.has(bank.id);
+  if (!hasDining && !hasNaffl) return undefined;
+  return [
+    { label: `All ${bank.short_name} Promos`, href: bank.hub_path },
+    ...(hasDining ? [{ label: `${bank.short_name} Dining`, href: bankDiningPath(bank) }] : []),
+    ...(hasNaffl ? [{ label: `${bank.short_name} NAFFL`, href: bankNafflPath(bank) }] : []),
+  ];
+}
+
+const BANK_DINING_LINKS = BANKS.filter((b) => BANK_DINING_SET.has(b.id)).map((b) => ({
+  label: `${b.short_name} Dining Promos`,
+  href: bankDiningPath(b),
+}));
+
+const BANK_NAFFL_LINKS = BANKS.filter((b) => BANK_NAFFL_SET.has(b.id)).map((b) => ({
+  label: `${b.short_name} NAFFL Promo`,
+  href: bankNafflPath(b),
+}));
+
 const TIER1_HUBS: HubDefinition[] = [
   {
     id: "naffl",
@@ -74,6 +109,7 @@ const TIER1_HUBS: HubDefinition[] = [
       },
     ],
     crossLinks: [
+      ...BANK_NAFFL_LINKS,
       ...TIER1_CROSS_LINKS.filter((l) => l.href !== "/no-annual-fee-for-life-credit-cards-ph"),
       ...MAJOR_BANK_LINKS,
     ],
@@ -154,6 +190,7 @@ const TIER1_HUBS: HubDefinition[] = [
       },
     ],
     crossLinks: [
+      ...BANK_DINING_LINKS,
       { label: "Metro Manila Hotel Buffet Promos", href: "/hotel-buffet-credit-card-promos-manila" },
       { label: "Bistro Group Credit Card Promos", href: "/bistro-group-credit-card-promo" },
       { label: "Vikings Credit Card Promos", href: "/vikings-credit-card-promo" },
@@ -260,6 +297,7 @@ function buildBankHub(bank: Bank): HubDefinition {
     bankId: bank.id,
     showBankFilter: false,
     showCategoryFilter: true,
+    subNavLinks: bankSubNavFor(bank),
     faqs: [
       {
         question: `What ${bank.name} credit card promos are currently active?`,
@@ -279,6 +317,12 @@ function buildBankHub(bank: Bank): HubDefinition {
       },
     ],
     crossLinks: [
+      ...(BANK_DINING_SET.has(bank.id)
+        ? [{ label: `${bank.short_name} Dining Promos`, href: bankDiningPath(bank) }]
+        : []),
+      ...(BANK_NAFFL_SET.has(bank.id)
+        ? [{ label: `${bank.short_name} NAFFL Promo`, href: bankNafflPath(bank) }]
+        : []),
       ...TIER1_CROSS_LINKS,
       ...TIER3_MERCHANT_LINKS.slice(0, 5),
       ...MAJOR_BANK_LINKS.filter((l) => l.href !== bank.hub_path).slice(0, 4),
@@ -447,10 +491,142 @@ function buildMerchantHub(merchant: Merchant): HubDefinition {
   };
 }
 
+function buildBankDiningHub(bank: Bank): HubDefinition {
+  const path = bankDiningPath(bank);
+  return {
+    id: `bank-${bank.id}-dining`,
+    tier: "tier2",
+    slug: path.slice(1),
+    path,
+    kicker: `${bank.name} dining promo hub`,
+    shortTitle: `${bank.name} Dining Credit Card Promos`,
+    seoTitleTemplate: (my) => `${bank.name} Dining Credit Card Promos (${my}) — 50% Off Restaurants & Buffets`,
+    h1Template: (my) => `${bank.name} Dining Credit Card Promos (${my})`,
+    description: `Browse active ${bank.name} dining credit card promos in the Philippines—50% off hotel buffets, Bistro Group deals, restaurants, and cafes. Check min spend, caps, and valid days.`,
+    intro: `Compare every active ${bank.name} restaurant, cafe, and hotel buffet credit card promo in one place. Check eligible ${bank.name} card tiers, 50% off discount caps, minimum spend, and valid dining days before booking your table.`,
+    bankId: bank.id,
+    bankCategoryTag: "dining",
+    showBankFilter: false,
+    showCategoryFilter: false,
+    subNavLinks: bankSubNavFor(bank),
+    faqs: [
+      {
+        question: `Which restaurants offer 50% off with a ${bank.name} credit card?`,
+        answer: `Check the active ${bank.name} dining cards listed above—50% off badges are highlighted at the top of each deal, covering participating hotel buffets, group dining brands, and partner restaurants. Always confirm participating branches and blackout dates on ${bank.name}'s official promo page.`,
+      },
+      {
+        question: `Do all ${bank.name} credit cards qualify for ${bank.name} dining promos?`,
+        answer: `Not always. Many 50% off hotel buffet and fine-dining promos require specific ${bank.name} card tiers (such as Platinum, Signature, World, or Visa/Mastercard variants), while everyday restaurant deals often cover more ${bank.name} cards. Confirm your exact card on the official mechanics link.`,
+      },
+      {
+        question: `Can I stack a ${bank.name} dining promo with Senior Citizen or PWD discounts?`,
+        answer: `In Philippine restaurants, credit card dining promos generally cannot be combined with Senior Citizen/PWD discounts, birthday promos, or other vouchers. You may choose whichever single discount gives the higher savings.`,
+      },
+    ],
+    crossLinks: [
+      { label: `All ${bank.short_name} Credit Card Promos`, href: bank.hub_path },
+      ...(BANK_NAFFL_SET.has(bank.id)
+        ? [{ label: `${bank.short_name} NAFFL Promo`, href: bankNafflPath(bank) }]
+        : []),
+      { label: "50% Off Dining Promos (All Banks)", href: "/50-off-dining-credit-card-promos" },
+      { label: "Metro Manila Hotel Buffets", href: "/hotel-buffet-credit-card-promos-manila" },
+      { label: "Bistro Group Promos", href: "/bistro-group-credit-card-promo" },
+      ...BANK_DINING_LINKS.filter((l) => l.href !== path),
+    ],
+  };
+}
+
+function buildBankNafflHub(bank: Bank): HubDefinition {
+  const path = bankNafflPath(bank);
+  const isBdo = bank.id === "bdo";
+  return {
+    id: `bank-${bank.id}-naffl`,
+    tier: "tier2",
+    slug: path.slice(1),
+    path,
+    kicker: `${bank.name} NAFFL & sign-up hub`,
+    shortTitle: `${bank.name} NAFFL Credit Card Promo`,
+    seoTitleTemplate: (my) =>
+      isBdo
+        ? `BDO NAFFL & Welcome Cashback Promo (${my}) — Status, Rules & Alternatives`
+        : `${bank.name} NAFFL Credit Card Promo (${my}) — No Annual Fee for Life`,
+    h1Template: (my) =>
+      isBdo
+        ? `BDO NAFFL & Welcome Cashback Promos (${my})`
+        : `${bank.name} No Annual Fee for Life (NAFFL) Promo (${my})`,
+    description: isBdo
+      ? `Check BDO's current No Annual Fee for Life (NAFFL) status, annual fee waiver rules, and active ₱5,000–₱8,000 BDO welcome cashback credit card promos in the Philippines.`
+      : `Track active ${bank.name} No Annual Fee for Life (NAFFL) credit card promos in the Philippines. Check eligible cards, qualifying spend targets, new-to-bank rules, and official ${bank.name} terms.`,
+    intro: isBdo
+      ? `BDO rarely runs permanent No Annual Fee for Life (NAFFL) promos and instead offers annual fee waivers plus generous welcome cashback (₱5,000–₱8,000) for new principal cardholders. Track BDO's latest acquisition offers and eligibility rules below.`
+      : `Compare active ${bank.name} No Annual Fee for Life (NAFFL) and new-to-bank credit card sign-up offers. Verify eligible ${bank.name} card tiers, qualifying spend periods, excluded transactions, and tagging confirmation rules before applying.`,
+    bankId: bank.id,
+    bankCategoryTag: "naffl",
+    showBankFilter: false,
+    showCategoryFilter: false,
+    acquisitionOfferTypes: isBdo ? ["naffl", "cashback_welcome", "welcome_gift"] : ["naffl"],
+    subNavLinks: bankSubNavFor(bank),
+    faqs: isBdo
+      ? [
+          {
+            question: "Does BDO currently have a No Annual Fee for Life (NAFFL) credit card promo?",
+            answer:
+              "BDO seldom runs permanent NAFFL campaigns; most BDO acquisition promos focus on welcome cashback (such as ₱5,000 for Gold/Classic or ₱8,000 for Elite cards) or first-year free membership. Check the live offers above and compare permanent NAFFL alternatives on our main NAFFL hub.",
+          },
+          {
+            question: "How can I waive my BDO credit card annual fee?",
+            answer:
+              "BDO cardholders commonly request annual fee waivers through BDO customer service upon billing, subject to BDO's approval and conditional spend, enrollment, or points-redemption options available for their card tier.",
+          },
+          {
+            question: "Do I need to register to claim a BDO welcome cashback promo?",
+            answer:
+              "Yes—BDO welcome cashback promos typically require registering with a Promo ID sent via SMS/email or through BDO Deals within the stated enrollment window after card approval.",
+          },
+        ]
+      : [
+          {
+            question: `Who qualifies for the ${bank.name} No Annual Fee for Life (NAFFL) promo?`,
+            answer: `Most ${bank.name} NAFFL promos are limited to new-to-bank principal credit card applicants who do not currently hold a principal ${bank.name} credit card—and have not cancelled one within ${bank.name}'s lookback period (commonly 6 to 12 months). Always verify the exact wording on ${bank.name}'s official page.`,
+          },
+          {
+            question: `What transactions count toward the ${bank.name} NAFFL spend requirement?`,
+            answer: `Straight retail and online purchases usually qualify once posted within the promo spend window. Cash advances, balance transfers, credit-to-cash facilities, quasi-cash, and gaming transactions are commonly excluded—confirm ${bank.name}'s exact exclusion list before spending.`,
+          },
+          {
+            question: `How will I know when my ${bank.name} credit card is tagged as NAFFL?`,
+            answer: `${bank.name} typically sends an SMS or email confirmation 30 to 60 days after you meet the qualifying spend requirement. Keep copies of the promo terms and contact ${bank.name} support if you do not receive tagging confirmation within the stated period.`,
+          },
+        ],
+    crossLinks: [
+      { label: "All NAFFL Credit Cards PH (Compare Banks)", href: "/no-annual-fee-for-life-credit-cards-ph" },
+      { label: `All ${bank.short_name} Credit Card Promos`, href: bank.hub_path },
+      ...(BANK_DINING_SET.has(bank.id)
+        ? [{ label: `${bank.short_name} Dining Promos`, href: bankDiningPath(bank) }]
+        : []),
+      { label: "Credit Card Welcome Gifts PH", href: "/credit-card-welcome-gifts-ph" },
+      ...BANK_NAFFL_LINKS.filter((l) => l.href !== path),
+    ],
+    emptyStateNote: `No active ${bank.name} NAFFL promo is currently listed in our latest snapshot. Compare active NAFFL cards from other Philippine banks below.`,
+  };
+}
+
 export const TIER2_HUBS: HubDefinition[] = BANKS.map(buildBankHub);
+export const BANK_DINING_HUBS: HubDefinition[] = BANKS.filter((b) => BANK_DINING_SET.has(b.id)).map(
+  buildBankDiningHub,
+);
+export const BANK_NAFFL_HUBS: HubDefinition[] = BANKS.filter((b) => BANK_NAFFL_SET.has(b.id)).map(
+  buildBankNafflHub,
+);
 export const TIER3_HUBS: HubDefinition[] = MERCHANTS.map(buildMerchantHub);
 
-export const ALL_HUBS: HubDefinition[] = [...TIER1_HUBS, ...TIER2_HUBS, ...TIER3_HUBS];
+export const ALL_HUBS: HubDefinition[] = [
+  ...TIER1_HUBS,
+  ...TIER2_HUBS,
+  ...BANK_DINING_HUBS,
+  ...BANK_NAFFL_HUBS,
+  ...TIER3_HUBS,
+];
 export const HUBS_BY_SLUG = new Map(ALL_HUBS.map((hub) => [hub.slug, hub]));
 
 export function hubForSlug(slug: string): HubDefinition | undefined {
@@ -463,7 +639,19 @@ export function promosForHub(hub: HubDefinition, allPromos: Promo[]): {
 } {
   let matching: Promo[];
 
-  if (hub.bankId) {
+  if (hub.bankId && hub.bankCategoryTag === "dining") {
+    matching = allPromos.filter(
+      (p) =>
+        p.bank_id === hub.bankId &&
+        (p.category_tags.includes("dining") || p.category_tags.includes("50-off-dining")),
+    );
+  } else if (hub.bankId && hub.bankCategoryTag === "naffl") {
+    matching = allPromos.filter(
+      (p) =>
+        p.bank_id === hub.bankId &&
+        (p.category_tags.includes("naffl") || p.category_tags.includes("welcome-gift")),
+    );
+  } else if (hub.bankId) {
     matching = allPromos.filter((p) => p.bank_id === hub.bankId);
   } else if (hub.merchantId) {
     matching = allPromos.filter((p) => p.merchant_ids.includes(hub.merchantId!));

@@ -15,6 +15,15 @@ const BANK_HUB_BY_PARAM: Record<string, string> = {
   maybank: "/maybank-credit-card-promos",
 };
 
+const BANK_DINING_HUB_BY_PARAM: Record<string, string> = {
+  bpi: "/bpi-dining-credit-card-promos",
+  bdo: "/bdo-dining-credit-card-promos",
+  metrobank: "/metrobank-dining-credit-card-promos",
+  unionbank: "/unionbank-dining-credit-card-promos",
+  rcbc: "/rcbc-dining-credit-card-promos",
+  eastwest: "/eastwest-dining-credit-card-promos",
+};
+
 const FILTER_PARAMS = ["bank", "category", "q", "sort"] as const;
 
 export function proxy(request: NextRequest) {
@@ -31,17 +40,32 @@ export function proxy(request: NextRequest) {
     .map((value) => value.trim())
     .filter(Boolean);
 
-  const hasOtherFilters =
-    searchParams.has("category") ||
-    searchParams.has("q") ||
-    searchParams.has("sort");
+  const categoryValues = searchParams
+    .getAll("category")
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  const hasSearchOrSort = searchParams.has("q") || searchParams.has("sort");
 
   // Permanently redirect single-bank filter URLs (e.g. /?bank=UnionBank) to their clean hub.
-  if (bankValues.length === 1 && !hasOtherFilters) {
+  if (bankValues.length === 1 && categoryValues.length === 0 && !hasSearchOrSort) {
     const hubPath = BANK_HUB_BY_PARAM[bankValues[0].toLowerCase()];
     if (hubPath) {
-      const targetUrl = new URL(hubPath, request.url);
-      return NextResponse.redirect(targetUrl, 301);
+      return NextResponse.redirect(new URL(hubPath, request.url), 301);
+    }
+  }
+
+  // Permanently redirect single-bank Dining filter URLs (e.g. /?bank=EastWest&category=Dining) to their Bank Dining hub.
+  if (
+    bankValues.length === 1 &&
+    categoryValues.length === 1 &&
+    categoryValues[0].toLowerCase() === "dining" &&
+    !hasSearchOrSort
+  ) {
+    const diningHubPath = BANK_DINING_HUB_BY_PARAM[bankValues[0].toLowerCase()];
+    if (diningHubPath) {
+      return NextResponse.redirect(new URL(diningHubPath, request.url), 301);
     }
   }
 

@@ -96,14 +96,38 @@ test("category landing pages have stable slugs and useful content", () => {
   assert.ok(currentPromosForPage([{ ...promo, categories: ["Dining"] }], today).length > 0);
 });
 
-test("all 22 evergreen hubs resolve cleanly without months or years in slugs and exclude HSBC", () => {
-  assert.equal(ALL_HUBS.length, 22);
+test("all 33 evergreen hubs resolve cleanly without months or years in slugs and exclude HSBC", () => {
+  assert.equal(ALL_HUBS.length, 33);
   assert.equal(hubForSlug("hsbc-credit-card-promos"), undefined);
   for (const hub of ALL_HUBS) {
     assert.equal(hubForSlug(hub.slug)?.id, hub.id);
     assert.doesNotMatch(hub.slug, /\b(202\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i);
     assert.ok(hub.faqs.length >= 3);
     assert.ok(hub.crossLinks.length >= 5);
+  }
+
+  const all = getAllNormalizedPromos("2026-12-27");
+  for (const slug of [
+    "bpi-dining-credit-card-promos",
+    "bdo-dining-credit-card-promos",
+    "metrobank-dining-credit-card-promos",
+    "rcbc-dining-credit-card-promos",
+    "eastwest-dining-credit-card-promos",
+    "unionbank-dining-credit-card-promos",
+  ]) {
+    const hub = hubForSlug(slug);
+    assert.ok(hub, `missing hub ${slug}`);
+    const { active } = promosForHub(hub, all);
+    assert.ok(active.length >= 15, `${slug} expected >= 15 active dining promos, got ${active.length}`);
+  }
+  for (const slug of [
+    "bpi-naffl-credit-card-promo",
+    "metrobank-naffl-credit-card-promo",
+    "rcbc-naffl-credit-card-promo",
+    "unionbank-naffl-credit-card-promo",
+    "bdo-naffl-credit-card-promo",
+  ]) {
+    assert.ok(hubForSlug(slug), `missing hub ${slug}`);
   }
 });
 
