@@ -14,6 +14,8 @@ function trackHubOutboundClick(promo: Promo) {
     category: promo.category_tags[0] ?? "",
     promo_title: promo.title,
     source_page: window.location.pathname,
+    destination_url: promo.external_url,
+    placement: "hub_card",
   });
 }
 
@@ -87,6 +89,17 @@ function AcquisitionCtaBlock({ cta }: { cta: { title: string; description: strin
           href={cta.url}
           target="_blank"
           rel="noopener noreferrer sponsored"
+          onClick={() =>
+            trackPromoOutboundClick({
+              bank: cta.label,
+              category: "acquisition_cta",
+              promo_title: cta.title,
+              source_page: window.location.pathname,
+              destination_url: cta.url,
+              placement: "cta_banner",
+              is_affiliate: true,
+            })
+          }
         >
           {cta.label} <ExternalLink size={15} aria-hidden="true" />
         </a>

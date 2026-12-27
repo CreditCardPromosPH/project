@@ -3,6 +3,7 @@ import { ArrowRight, ExternalLink, Sparkles } from "lucide-react";
 import { BANKS } from "../../data/banks";
 import { getAcquisitionOffers } from "../../lib/promos-engine";
 import type { Promo } from "../../lib/schema";
+import PromoOutboundLink from "../PromoOutboundLink";
 import BankLogoBadge from "./BankLogoBadge";
 import styles from "./hub.module.css";
 
@@ -125,15 +126,20 @@ export default function DiningTopCardsStrip({
 
             <div className={styles.topDiningActions}>
               {item.affiliateUrl ? (
-                <a
+                <PromoOutboundLink
                   className={styles.primaryAction}
                   href={item.affiliateUrl}
                   target="_blank"
                   rel="noopener noreferrer sponsored"
+                  bank={item.bank.short_name}
+                  category="50-off-dining"
+                  promoTitle={`Apply ${item.bank.short_name} Card (Top Dining)`}
+                  placement="top_dining_strip"
+                  isAffiliate
                 >
                   <span>Apply for {item.bank.short_name} Card</span>
                   <ExternalLink size={14} aria-hidden="true" />
-                </a>
+                </PromoOutboundLink>
               ) : (
                 <Link className={styles.primaryAction} href={item.applyHubPath}>
                   <span>

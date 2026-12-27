@@ -185,6 +185,8 @@ export default function HubComparisonTable({ kind, promos }: HubComparisonTableP
                         bank={bankName}
                         category={category}
                         promoTitle={trackTitle}
+                        placement="comparison_table"
+                        isAffiliate={kind === "naffl"}
                       >
                         <span>Official terms</span>
                         <ExternalLink size={14} aria-hidden="true" />
@@ -240,6 +242,8 @@ export default function HubComparisonTable({ kind, promos }: HubComparisonTableP
                         bank={bankName}
                         category={category}
                         promoTitle={trackTitle}
+                        placement="comparison_table"
+                        isAffiliate={kind === "naffl"}
                       >
                         <span>Official terms</span>
                         <ExternalLink size={14} aria-hidden="true" />

@@ -213,12 +213,14 @@ function directoryParamsFromLocation() {
   };
 }
 
-function trackHomepageOutboundClick(promo: Promo) {
+function trackHomepageOutboundClick(promo: Promo, placement: "homepage_card" | "homepage_drawer") {
   trackPromoOutboundClick({
     bank: promo.bank,
     category: promo.category || promo.categories[0] || "",
     promo_title: promo.promo,
     source_page: window.location.pathname,
+    destination_url: promo.offerUrl,
+    placement,
   });
 }
 
@@ -511,7 +513,7 @@ export default function HomeDirectory({
                     rel="noreferrer"
                     onClick={(event) => {
                       event.stopPropagation();
-                      trackHomepageOutboundClick(promo);
+                      trackHomepageOutboundClick(promo, "homepage_card");
                     }}
                   >
                     View offer <ExternalLink size={14} />
@@ -601,7 +603,7 @@ export default function HomeDirectory({
                 href={selectedPromo.offerUrl || "#"}
                 target="_blank"
                 rel="noreferrer"
-                onClick={() => trackHomepageOutboundClick(selectedPromo)}
+                onClick={() => trackHomepageOutboundClick(selectedPromo, "homepage_drawer")}
               >
                 Open original offer <ExternalLink size={17} />
               </a>

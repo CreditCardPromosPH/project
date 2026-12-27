@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { AcquisitionOffer } from "../../lib/schema";
+import PromoOutboundLink from "../PromoOutboundLink";
 import PromoImage from "../bank-guide/PromoImage";
 import styles from "./hub.module.css";
 
@@ -127,26 +128,36 @@ export default function AcquisitionOffersList({
                       <span>Full Mechanics &amp; Eligibility Guide</span>
                       <ArrowRight size={15} aria-hidden="true" />
                     </Link>
-                    <a
+                    <PromoOutboundLink
                       className={styles.secondaryAction}
                       href={offer.apply_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      bank={offer.bank_name}
+                      category={offer.offer_type}
+                      promoTitle={offer.card_name}
+                      placement="acquisition_card"
+                      isAffiliate
                     >
                       <span>Official {offer.bank_name} Offer Page</span>
                       <ExternalLink size={14} aria-hidden="true" />
-                    </a>
+                    </PromoOutboundLink>
                   </>
                 ) : (
-                  <a
+                  <PromoOutboundLink
                     className={styles.primaryAction}
                     href={offer.apply_url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    bank={offer.bank_name}
+                    category={offer.offer_type}
+                    promoTitle={offer.card_name}
+                    placement="acquisition_card"
+                    isAffiliate
                   >
                     <span>View Official {offer.bank_name} Offer</span>
                     <ExternalLink size={15} aria-hidden="true" />
-                  </a>
+                  </PromoOutboundLink>
                 )}
               </div>
             </div>
