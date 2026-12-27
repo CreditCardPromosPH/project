@@ -12,15 +12,13 @@ export const FLAGSHIP_PROMOS: FlagshipPromoOverride[] = [
     match_external_url: "https://rcbccredit.com/promos/spendanywhere-H2026",
     bank_id: "rcbc",
     discount_headline: "Up to ₱28,000 Cashback",
-    eligible_cards: ["Eligible RCBC Credit Cards (check official list)"],
-    min_spend: "Tiered spend (see official RCBC mechanics)",
+    eligible_cards: ["RCBC Credit Cards"],
+    min_spend: null,
     max_discount: "₱28,000",
-    valid_days: "Daily during promo period",
     extra_category_tags: ["cashback", "installment", "travel", "shopping"],
     mechanics_summary: [
       "Earn up to ₱28,000 cashback across domestic straight, 0% installment, and overseas spend anywhere.",
-      "Registration is typically required before or during the promo period via RCBC's official registration link or SMS.",
-      "Confirm your card's exact spend tiers, minimum single-receipt rules, and cashback crediting dates on RCBC's promo page.",
+      "Registration is required via RCBC's official registration link or SMS.",
     ],
     full_mechanics_sections: [
       {
@@ -57,14 +55,12 @@ export const FLAGSHIP_PROMOS: FlagshipPromoOverride[] = [
     bank_id: "metrobank",
     discount_headline: "NAFFL (Lifetime Free Annual Fee)",
     eligible_cards: ["Metrobank Titanium Mastercard"],
-    min_spend: "Check qualifying spend on official Metrobank page",
+    min_spend: "₱30,000 within 90 days",
     max_discount: "Annual Fee Waived for Life",
-    valid_days: "Application & spend window applies",
     extra_category_tags: ["naffl", "welcome-gift"],
     mechanics_summary: [
-      "Limited-time welcome offer granting Lifetime Free Annual Fees for eligible new Metrobank Mastercard cardholders.",
-      "Requires approval within the promo window and meeting the qualifying spend requirement within the specified spend period.",
-      "Check new-to-bank definitions, excluded transactions, and SMS/portal confirmation rules on Metrobank's official promo page.",
+      "Lifetime Free Annual Fee for new principal Metrobank Titanium Mastercard cardholders.",
+      "Spend ₱30,000 accumulated within 90 days of card approval and enroll in the Metrobank app.",
     ],
     full_mechanics_sections: [
       {
@@ -91,15 +87,13 @@ export const FLAGSHIP_PROMOS: FlagshipPromoOverride[] = [
     match_external_url: "https://www.bpi.com.ph/personal/rewards-and-promotions/promos/double-rewards-promo",
     bank_id: "bpi",
     discount_headline: "NAFFL + Bonus eGCs",
-    eligible_cards: ["Eligible BPI Credit Cards"],
-    min_spend: "Multi-tier spend (see official BPI terms)",
+    eligible_cards: ["Petron BPI", "BPI Rewards", "BPI Gold Rewards", "BPI Amore Cashback", "BPI Signature"],
+    min_spend: "₱50,000 (Signature: ₱600,000)",
     max_discount: "NAFFL + Bonus eGCs",
-    valid_days: "Application, activation & spend period applies",
     extra_category_tags: ["naffl", "welcome-gift"],
     mechanics_summary: [
-      "Unlock No Annual Fee for Life and bonus eGCs by activating your new BPI credit card and completing qualifying spend tiers.",
-      "Check exact eligible BPI card tiers, application dates, and registration steps on BPI's official promo page.",
-      "Verify whether existing or recently cancelled BPI cardholders are excluded before applying.",
+      "No Annual Fee for Life plus bonus eGCs for new principal BPI credit cardholders.",
+      "Requires ₱50,000 qualifying spend (₱600,000 for BPI Signature) and promo registration.",
     ],
     full_mechanics_sections: [
       {
@@ -126,16 +120,14 @@ export const FLAGSHIP_PROMOS: FlagshipPromoOverride[] = [
     match_external_url: "https://www.bpi.com.ph/personal/rewards-and-promotions/promos/spectrum-by-fairmont-makati-promo",
     bank_id: "bpi",
     discount_headline: "50% OFF Buffet",
-    eligible_cards: ["BPI Credit & Debit Cards (confirm exact tiers on BPI page)"],
-    min_spend: "Check min/max diner rules on official BPI page",
-    max_discount: "Check official discount cap",
-    valid_days: "Confirm valid meal periods & blackout dates",
+    eligible_cards: ["BPI Credit & Debit Cards"],
+    min_spend: null,
+    max_discount: null,
     extra_category_tags: ["50-off-dining", "dining"],
     extra_merchant_ids: ["hotel-buffets"],
     mechanics_summary: [
-      "Enjoy 50% off dining at Spectrum, Fairmont Makati using an eligible BPI Credit or Debit Card.",
-      "Advance table reservations are strongly recommended; blackout dates and holiday exclusions commonly apply.",
-      "Confirm eligible card tiers, minimum and maximum diners per table, and whether service charge/taxes are excluded.",
+      "Enjoy 50% off buffet dining at Spectrum, Fairmont Makati with an eligible BPI Credit or Debit Card.",
+      "Advance table reservation required; holiday and blackout exclusions apply.",
     ],
     full_mechanics_sections: [
       {
@@ -161,15 +153,12 @@ export const FLAGSHIP_PROMOS: FlagshipPromoOverride[] = [
     match_external_url: "https://www.deals.bdo.com.ph/deal-welcome/196521",
     bank_id: "bdo",
     discount_headline: "₱8,000 Welcome Cashback",
-    eligible_cards: ["Eligible BDO Elite Credit Cards"],
-    min_spend: "Confirm spend requirement on BDO Deals",
+    eligible_cards: ["BDO Elite Credit Cards"],
+    min_spend: "₱80,000",
     max_discount: "₱8,000 Cashback",
-    valid_days: "Enrollment & spend window applies",
     extra_category_tags: ["welcome-gift", "cashback"],
     mechanics_summary: [
-      "Get ₱8,000 Welcome Cashback with a newly approved eligible BDO Elite Credit Card.",
-      "Confirm whether enrollment via BDO Deals / Promo ID is required and check the exact qualifying spend window.",
-      "Review new-to-bank principal applicant rules and cashback posting dates on the official BDO Deals page.",
+      "Get ₱8,000 Welcome Cashback when you spend ₱80,000 with a newly approved BDO Elite Credit Card.",
     ],
     full_mechanics_sections: [
       {

@@ -109,13 +109,17 @@ export default function AcquisitionOffersList({
               </div>
               <h3>{offer.card_name}</h3>
               <p className={styles.offerReward}>{offer.reward_summary}</p>
-              <p className={styles.disclaimer}>
-                <strong>Spend Requirement:</strong> {offer.spend_requirement}
-                {offer.spend_window_days ? ` (typically within ${offer.spend_window_days} days)` : ""}
-              </p>
-              <p className={styles.disclaimer}>
-                <strong>Eligibility:</strong> {offer.eligibility_note}
-              </p>
+              {offer.spend_requirement && (
+                <p className={styles.disclaimer}>
+                  <strong>Spend Requirement:</strong> {offer.spend_requirement}
+                  {offer.spend_window_days ? ` (within ${offer.spend_window_days} days)` : ""}
+                </p>
+              )}
+              {offer.eligibility_note && (
+                <p className={styles.disclaimer}>
+                  <strong>Eligibility:</strong> {offer.eligibility_note}
+                </p>
+              )}
               <div className={styles.cardActions} style={{ marginTop: "auto" }}>
                 {offer.flagship_slug ? (
                   <>

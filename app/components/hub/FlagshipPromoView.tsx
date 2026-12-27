@@ -223,22 +223,24 @@ export default function FlagshipPromoView({ promo }: { promo: Promo }) {
               <dt>Eligible Cards</dt>
               <dd>{promo.eligible_cards.join(", ")}</dd>
             </div>
-            <div className={styles.quickFactBox}>
-              <dt>Minimum Spend</dt>
-              <dd>{promo.min_spend ?? "Check official bank terms"}</dd>
-            </div>
-            <div className={styles.quickFactBox}>
-              <dt>Max Discount / Cap</dt>
-              <dd>{promo.max_discount ?? "See official terms"}</dd>
-            </div>
-            <div className={styles.quickFactBox}>
-              <dt>Valid Period</dt>
-              <dd>
-                {promo.valid_until
-                  ? `Until ${formatPromoDate(promo.valid_until, promo.bank_name)}`
-                  : `Confirm dates with ${promo.bank_name}`}
-              </dd>
-            </div>
+            {promo.min_spend && (
+              <div className={styles.quickFactBox}>
+                <dt>Minimum Spend</dt>
+                <dd>{promo.min_spend}</dd>
+              </div>
+            )}
+            {promo.max_discount && (
+              <div className={styles.quickFactBox}>
+                <dt>Max Discount / Cap</dt>
+                <dd>{promo.max_discount}</dd>
+              </div>
+            )}
+            {promo.valid_until && (
+              <div className={styles.quickFactBox}>
+                <dt>Valid Period</dt>
+                <dd>Until {formatPromoDate(promo.valid_until, promo.bank_name)}</dd>
+              </div>
+            )}
           </dl>
 
           <div className={styles.heroActions}>
